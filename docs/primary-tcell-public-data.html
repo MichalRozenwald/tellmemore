@@ -585,7 +585,7 @@ const I18N = {
     'ds-encodednase-why':'<strong>Почему это важно для CD55:</strong> дополнительный слой к нашему ChIP-seq разбору по K562 — но уже в T-клетках, где, как честно отмечено на странице «Механизмы», промотор CD55 фактически не изучали. Ближайший доступный ответ на вопрос «а как этот участок выглядит в T-клетке вообще».',
 
     'ds-fantom-desc':'CAGE-профилирование более 1,000 человеческих первичных клеток, клеточных линий и тканей, включая CD4⁺ T-клетки. Определено около 200,000 коровых промоторных участков с разрешением до одного основания. Ключевая особенность CAGE — она видит именно позицию старта транскрипции, а не суммарную экспрессию гена.',
-    'ds-fantom-why':'<strong>Почему это важно для CD55:</strong> у нас всё привязано к TSS (T2T chr1:206,586,916), и все координаты — протоспейсер +93…+112, пик метилирования +58…+84, сайты KLF — отсчитываются от него. FANTOM5 даёт независимое эмпирическое подтверждение положения TSS CD55 именно в T-клетках, а не аннотацию из общего каталога. Если реальный TSS в T-клетках смещён, вся геометрия наших выводов сдвигается.',
+    'ds-fantom-why':'<strong>Почему это важно для CD55:</strong> у нас всё привязано к TSS (T2T chr1:206,586,974), и все координаты — протоспейсер +35…+54, пик метилирования +58…+84, сайты KLF — отсчитываются от него. FANTOM5 даёт независимое эмпирическое подтверждение положения TSS CD55 именно в T-клетках, а не аннотацию из общего каталога. Если реальный TSS в T-клетках смещён, вся геометрия наших выводов сдвигается.',
 
     'gap-h2':'4. Чего в публичных данных нет',
     'gap-sub':'В духе принципа сайта — сначала честно перечислить, чего этот каталог не решает, прежде чем строить на нём модель.',
@@ -601,7 +601,7 @@ const I18N = {
     'nx-1-h':'Вырезать окно CD55 из всех Приоритет-1 наборов',
     'nx-1-p':'Тот же подход, что уже описан на странице публичных метиломов: range-запросы к удалённым файлам без полного скачивания. Собрать таблицу «набор × CD55-экспрессия/метилирование» на наших 137 CpG и координатах GRCh38 chr1:207,318,092–207,324,450.',
     'nx-2-h':'Проверить TSS CD55 по FANTOM5 в T-клетках',
-    'nx-2-p':'Быстрая и дешёвая проверка с высокой отдачей: если эмпирический TSS в T-клетках смещён относительно аннотации, все относительные координаты (протоспейсер +93…+112, пик +58…+84) нужно пересчитать.',
+    'nx-2-p':'Быстрая и дешёвая проверка с высокой отдачей: если эмпирический TSS в T-клетках смещён относительно аннотации, все относительные координаты (протоспейсер +35…+54, пик +58…+84) нужно пересчитать.',
     'nx-3-h':'Оценить связь мРНК CD55 ↔ белок CD55 по CITE-seq',
     'nx-3-p':'На данных Hao 2021 посчитать корреляцию мРНК и поверхностного белка CD55 по отдельным клеткам. Это напрямую проверяет допущение, на котором стоит интерпретация K562 LOW/HIGH фракций.',
     'nx-4-h':'Подать заявку на доступ к BLUEPRINT / EGA',
@@ -705,7 +705,7 @@ const I18N = {
     'ds-encodednase-why':'<strong>Why this matters for CD55:</strong> an extra layer on top of our K562 ChIP-seq breakdown — but in T cells, where, as the Mechanisms page honestly notes, the CD55 promoter has essentially not been studied. The closest available answer to "what does this region even look like in a T cell."',
 
     'ds-fantom-desc':'CAGE profiling of over 1,000 human primary cells, cell lines, and tissues, including CD4⁺ T cells. Roughly 200,000 core promoter regions defined at single-base resolution. CAGE\'s key property is that it sees the position of transcription initiation, not just a gene\'s total expression.',
-    'ds-fantom-why':'<strong>Why this matters for CD55:</strong> everything we do is anchored to the TSS (T2T chr1:206,586,916), and all our coordinates — protospacer +93…+112, methylation peak +58…+84, KLF sites — are measured from it. FANTOM5 gives independent empirical confirmation of the CD55 TSS position in T cells specifically, rather than an annotation from a general catalog. If the real T cell TSS is shifted, the entire geometry of our conclusions shifts with it.',
+    'ds-fantom-why':'<strong>Why this matters for CD55:</strong> everything we do is anchored to the TSS (T2T chr1:206,586,974), and all our coordinates — protospacer +35…+54, methylation peak +58…+84, KLF sites — are measured from it. FANTOM5 gives independent empirical confirmation of the CD55 TSS position in T cells specifically, rather than an annotation from a general catalog. If the real T cell TSS is shifted, the entire geometry of our conclusions shifts with it.',
 
     'gap-h2':'4. What the public data does not have',
     'gap-sub':'In the spirit of the site\'s principle — state honestly what this catalog does not solve, before building a model on it.',
@@ -721,7 +721,7 @@ const I18N = {
     'nx-1-h':'Extract the CD55 window from every Priority-1 dataset',
     'nx-1-p':'The same approach already described on the public methylomes page: range requests against remote files without downloading them in full. Build a "dataset × CD55 expression/methylation" table across our 137 CpGs and GRCh38 coordinates chr1:207,318,092–207,324,450.',
     'nx-2-h':'Verify the CD55 TSS in T cells against FANTOM5',
-    'nx-2-p':'A fast, cheap, high-return check: if the empirical T cell TSS is shifted relative to the annotation, all relative coordinates (protospacer +93…+112, peak +58…+84) need recomputing.',
+    'nx-2-p':'A fast, cheap, high-return check: if the empirical T cell TSS is shifted relative to the annotation, all relative coordinates (protospacer +35…+54, peak +58…+84) need recomputing.',
     'nx-3-h':'Estimate the CD55 mRNA ↔ CD55 protein relationship from CITE-seq',
     'nx-3-p':'Using the Hao 2021 data, compute the per-cell correlation between CD55 mRNA and surface protein. This directly tests the assumption underlying the K562 LOW/HIGH fraction interpretation.',
     'nx-4-h':'Apply for BLUEPRINT / EGA access',

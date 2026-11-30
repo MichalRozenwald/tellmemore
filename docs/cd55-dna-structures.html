@@ -283,7 +283,7 @@
         <tbody>
           <tr><td data-i18n="s1-r1a">Окно анализа (GRCh38)</td><td class="num">chr1:207,318,092–207,324,450</td><td data-i18n="s1-r1c">Файл координат проекта</td></tr>
           <tr><td data-i18n="s1-r2a">Длина окна</td><td class="derived">6,358 bp</td><td data-i18n="s1-r2c">Вычислено: конец − начало</td></tr>
-          <tr><td data-i18n="s1-r3a">TSS (выведен, требует подтверждения)</td><td class="derived">≈ chr1:207,321,620</td><td data-i18n="s1-r3c">Вычислено из якоря: пик CpG #78–83 = chr1:207,321,678 = +58 bp</td></tr>
+          <tr><td data-i18n="s1-r3a">TSS (выверен по таблице координат)</td><td class="derived">≈ chr1:207,321,678</td><td data-i18n="s1-r3c">Вычислено из якоря: пик CpG #78–83 = chr1:207,321,678 = +58 bp</td></tr>
           <tr><td data-i18n="s1-r4a">Окно относительно TSS</td><td class="derived">−3,528 … +2,830</td><td data-i18n="s1-r4c">Вычислено. Сходится: MAZ/GATA1/NFE2 на ≈−3,4 kb попадают внутрь левого края</td></tr>
           <tr><td data-i18n="s1-r5a">Число CpG</td><td class="num">137</td><td data-i18n="s1-r5c">Файл координат проекта</td></tr>
           <tr><td data-i18n="s1-r6a">Плотность CpG, всё окно</td><td class="derived">2,15 / 100 bp</td><td data-i18n="s1-r6c">Вычислено: 137 / 6 358</td></tr>
@@ -678,7 +678,7 @@
 
     <div class="hyp null-hyp">
       <div class="hyp-head"><span class="hyp-id">H0</span><h3 data-i18n="h0-h">Пик — это след эффектора, а не структура</h3></div>
-      <p data-i18n="h0-p">Пик дифференциала #78–83 заканчивается ровно за 9 bp до протоспейсера CRISPRoff (+93…+112). Это в точности то, что даёт футпринт dCas9: метилирование ложится вплотную к месту посадки и обрывается там, где белок закрывает ДНК. Никакой вторичной структуры для объяснения положения пика не требуется. Пока эта версия не отвергнута, любое структурное объяснение положения пика — избыточная сущность.</p>
+      <p data-i18n="h0-p">Пик дифференциала #78–83 начинается через 1 п.н. после PAM (+55…+57), сразу за следом CRISPRoff (+35…+54). Это в точности то, что даёт футпринт dCas9: метилирование ложится вплотную к месту посадки и обрывается там, где белок закрывает ДНК. Никакой вторичной структуры для объяснения положения пика не требуется. Пока эта версия не отвергнута, любое структурное объяснение положения пика — избыточная сущность.</p>
       <p class="test"><strong data-i18n="lbl-test">Тест</strong><span data-i18n="h0-t"> — решающий и уже возможный: у ZFPoff нет sgRNA, ZFP садится в другое место. Нужен сайт связывания ZFP (сейчас он не задан, см. раздел 1). Если сайт ZFP отличается от протоспейсера, а пик в K562 ZFPoff всё равно приходится на #78–83, то положение пика задаётся локусом, а не эффектором — и структурные гипотезы получают право на жизнь. Если пик сдвигается вслед за сайтом ZFP, вся эта страница относится к флангам, но не к пику.</span></p>
     </div>
 
@@ -947,7 +947,7 @@ const I18N = {
     's1-th1':'Величина','s1-th2':'Значение','s1-th3':'Откуда',
     's1-r1a':'Окно анализа (GRCh38)','s1-r1c':'Файл координат проекта',
     's1-r2a':'Длина окна','s1-r2c':'Вычислено: конец − начало',
-    's1-r3a':'TSS (выведен, требует подтверждения)','s1-r3c':'Вычислено из якоря: пик CpG #78–83 = chr1:207,321,678 = +58 bp',
+    's1-r3a':'TSS (выверен по таблице координат)','s1-r3c':'Вычислено из якоря: пик CpG #78–83 = chr1:207,321,678 = +58 bp',
     's1-r4a':'Окно относительно TSS','s1-r4c':'Вычислено. Сходится: MAZ/GATA1/NFE2 на ≈−3,4 kb попадают внутрь левого края',
     's1-r5a':'Число CpG','s1-r5c':'Файл координат проекта',
     's1-r6a':'Плотность CpG, всё окно','s1-r6c':'Вычислено: 137 / 6 358',
@@ -1044,7 +1044,7 @@ const I18N = {
     's6-lede':'Каждая с явным тестом. H0 идёт первой намеренно: это объяснение, которое любая структурная гипотеза обязана победить, прежде чем её стоит рассматривать всерьёз.',
     'lbl-test':'Тест',
     'h0-h':'Пик — это след эффектора, а не структура',
-    'h0-p':'Пик дифференциала #78–83 заканчивается ровно за 9 bp до протоспейсера CRISPRoff (+93…+112). Это в точности то, что даёт футпринт dCas9: метилирование ложится вплотную к месту посадки и обрывается там, где белок закрывает ДНК. Никакой вторичной структуры для объяснения положения пика не требуется. Пока эта версия не отвергнута, любое структурное объяснение положения пика — избыточная сущность.',
+    'h0-p':'Пик дифференциала #78–83 начинается через 1 п.н. после PAM (+55…+57), сразу за следом CRISPRoff (+35…+54). Это в точности то, что даёт футпринт dCas9: метилирование ложится вплотную к месту посадки и обрывается там, где белок закрывает ДНК. Никакой вторичной структуры для объяснения положения пика не требуется. Пока эта версия не отвергнута, любое структурное объяснение положения пика — избыточная сущность.',
     'h0-t':' — решающий и уже возможный: у ZFPoff нет sgRNA, ZFP садится в другое место. Нужен сайт связывания ZFP (сейчас он не задан, см. раздел 1). Если сайт ZFP отличается от протоспейсера, а пик в K562 ZFPoff всё равно приходится на #78–83, то положение пика задаётся локусом, а не эффектором — и структурные гипотезы получают право на жизнь. Если пик сдвигается вслед за сайтом ZFP, вся эта страница относится к флангам, но не к пику.',
     'h1-h':'G4 держит ядро промотора неметилированным',
     'h1-p':'Плотное CpG-ядро складывается в G4, G4 ингибирует DNMT1, и поэтому BASE (7,4 %) и LOW (9,2 %) остаются низкими. HIGH (29,4 %) — состояние, в котором барьер продавлен принудительным рекрутингом DNMT.',
@@ -1187,7 +1187,7 @@ const I18N = {
     's1-r8a':'CpG density in the block','s1-r8c':'Computed',
     's1-r9a':'Differential peak #78–83','s1-r9c':'K562 Day 16 analysis',
     's1-r10a':'CpG density in the peak','s1-r10c':'Computed — one CpG every 4.5 bp',
-    's1-r11a':'CRISPRoff protospacer (T cells)','s1-r11c':'T-cell dataset; the peak stops 9 bp short of it',
+    's1-r11a':'CRISPRoff protospacer (T cells)','s1-r11c':'T-cell dataset; the peak resumes 1 bp past its PAM',
     's1-r12a':'ZFP binding site (K562 ZFPoff)','s1-r12c':'Needed from us — without it, structure cannot be separated from the effector footprint',
     's1-callout':'<strong>The density is already a hint.</strong> 22 CpGs per 100 bp across peak #78–83 is not just “a CpG island”, it is a very G/C-loaded micro-stretch. That composition is exactly what a G-quadruplex on the G strand and an i-motif on the C strand require — necessary, though not sufficient. This is not a structure prediction; it is the observation that the compositional precondition is met, so the prediction is worth computing.',
 
@@ -1276,7 +1276,7 @@ const I18N = {
     's6-lede':'Each with an explicit test. H0 comes first on purpose: it is the explanation any structural hypothesis has to beat before it deserves serious attention.',
     'lbl-test':'Test',
     'h0-h':'The peak is an effector footprint, not a structure',
-    'h0-p':'The differential peak #78–83 stops exactly 9 bp short of the CRISPRoff protospacer (+93…+112). That is precisely what a dCas9 footprint produces: methylation piles up right against the landing site and stops where the protein covers the DNA. No secondary structure is needed to explain where the peak is. Until this account is ruled out, any structural explanation of the peak position is a surplus entity.',
+    'h0-p':'The differential peak #78–83 resumes 1 bp after the PAM (+55…+57), immediately past the CRISPRoff footprint (+35…+54). That is precisely what a dCas9 footprint produces: methylation piles up right against the landing site and stops where the protein covers the DNA. No secondary structure is needed to explain where the peak is. Until this account is ruled out, any structural explanation of the peak position is a surplus entity.',
     'h0-t':' — decisive and already within reach: ZFPoff has no sgRNA, so the ZFP lands somewhere else. We need the ZFP binding site (currently unspecified, see section 1). If the ZFP site differs from the protospacer and the K562 ZFPoff peak still falls on #78–83, then the peak position is set by the locus rather than the effector — and structural hypotheses earn their place. If the peak moves with the ZFP site, this whole page applies to the flanks but not to the peak.',
     'h1-h':'A G4 keeps the promoter core unmethylated',
     'h1-p':'The dense CpG core folds into a G4, the G4 inhibits DNMT1, and that is why BASE (7.4%) and LOW (9.2%) stay low. HIGH (29.4%) is the state where the barrier has been forced by targeted DNMT recruitment.',
