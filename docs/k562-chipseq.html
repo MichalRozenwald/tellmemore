@@ -29,6 +29,7 @@
   }
   .note-list{ margin:10px 0 0; padding-left:18px; }
   .note-list li{ font-size:14px; color:var(--ink-dim); margin-bottom:8px; line-height:1.5; }
+  .howto-notice b.nb{ color:var(--ink); font-weight:600; }
   .track-panel{ background:var(--surface-2); border-radius:10px; padding:8px 4px; }
 </style>
 </head>
@@ -53,6 +54,7 @@
       <a href="day6VSday35.html">Day 35 vs Day 6</a>
       <a href="k562.html" data-i18n="nav-k562">K562</a>
       <a href="k562-chipseq.html" class="active">ChIP-seq</a>
+      <a href="k562-tf-raw.html" data-i18n="nav-tfraw">ТФ: сырые данные</a>
       <a href="mesmile-cd55.html">meSMiLE-seq</a>
     </nav>
   </div>
@@ -64,6 +66,9 @@
     <div class="kicker" data-i18n="hero-kicker">K562 · ChIP-seq · публичные данные ENCODE</div>
     <h1 data-i18n="h1">Кто сидит на промоторе CD55 — и почему именно там метилирование различает LOW и HIGH</h1>
     <p class="lede" data-i18n="lede">На <a href="k562.html">странице K562</a> мы нашли кластер CpG-сайтов, чьё метилирование чётче всего различает фракции CD55-LOW и CD55-HIGH — он лежит прямо на точке старта транскрипции CD55 и рядом с ней. Эта страница — попытка понять, <em>почему именно там</em>: какие транскрипционные факторы в K562, по данным ENCODE ChIP-seq, физически садятся на этот участок ДНК, и какие из них по литературе чувствительны к метилированию CpG.</p>
+    <div class="howto-notice" data-i18n="rawcheck" style="background:var(--surface-2);border-left:2px solid var(--green);border-radius:0 8px 8px 0;padding:12px 15px;margin:16px 0 0;font-size:13.5px;color:var(--ink-dim);line-height:1.6;max-width:760px;">
+      <b class='nb'>Эта страница перепроверена.</b> Всё ниже получено через веб-фетч, который прогонял ответ API через суммаризирующую модель — и сама страница просила перепроверить это по сырым bigBed-файлам. Теперь это сделано: <a href="k562-tf-raw.html">проверка по сырым файлам</a>. Список факторов вырос с 11 до нескольких сотен, а SP1, CREB1, KLF1, TFCP2 и RELA, которые здесь помечены как отсутствующие, в сырых данных есть. Таблицы ниже оставлены как есть, чтобы было видно, что именно изменилось.
+    </div>
   </section>
 
   <section id="region">
@@ -199,6 +204,8 @@ const I18N = {
     'title': 'epicme.bio — K562: ChIP-seq транскрипционных факторов на промоторе CD55',
     'hero-kicker': 'K562 · ChIP-seq · публичные данные ENCODE',
     'h1': 'Кто сидит на промоторе CD55 — и почему именно там метилирование различает LOW и HIGH',
+    'nav-tfraw': 'ТФ: сырые данные',
+    'rawcheck': "<b class='nb'>Эта страница перепроверена.</b> Всё ниже получено через веб-фетч, который прогонял ответ API через суммаризирующую модель — и сама страница просила перепроверить это по сырым bigBed-файлам. Теперь это сделано: <a href='k562-tf-raw.html'>проверка по сырым файлам</a>. Список факторов вырос с 11 до нескольких сотен, а SP1, CREB1, KLF1, TFCP2 и RELA, которые здесь помечены как отсутствующие, в сырых данных есть. Таблицы ниже оставлены как есть, чтобы было видно, что именно изменилось.",
     'lede': 'На <a href="k562.html">странице K562</a> мы нашли кластер CpG-сайтов, чьё метилирование чётче всего различает фракции CD55-LOW и CD55-HIGH — он лежит прямо на точке старта транскрипции CD55 и рядом с ней. Эта страница — попытка понять, <em>почему именно там</em>: какие транскрипционные факторы в K562, по данным ENCODE ChIP-seq, физически садятся на этот участок ДНК, и какие из них по литературе чувствительны к метилированию CpG.',
     'region-kicker': 'Регион', 'region-h2': 'Одно и то же окно, что и на странице K562',
     'region-note': 'Координаты и значимый кластер (LOW vs HIGH, q&lt;0,05) взяты напрямую с <a href="k562.html">страницы K562</a> — это то же самое окно chr1:207 318 092–207 324 450 (GRCh38), с точкой старта транскрипции CD55 при chr1:207 321 678.',
@@ -239,6 +246,8 @@ const I18N = {
     'title': 'epicme.bio — K562: transcription factor ChIP-seq at the CD55 promoter',
     'hero-kicker': 'K562 · ChIP-seq · public ENCODE data',
     'h1': 'Who sits on the CD55 promoter — and why methylation there splits LOW from HIGH',
+    'nav-tfraw': 'TFs: raw data',
+    'rawcheck': "<b class='nb'>This page has been re-checked.</b> Everything below came through a web fetch that passed the API answer through a summarising model — and the page itself asked for a re-check against the raw bigBed files. That is now done: <a href='k562-tf-raw.html'>the raw-file check</a>. The list of factors grew from 11 to several hundred, and SP1, CREB1, KLF1, TFCP2 and RELA, marked absent here, are present in the raw data. The tables below are left as they were, so that what changed stays visible.",
     'lede': 'On the <a href="k562.html">K562 page</a> we found a cluster of CpG sites whose methylation most sharply separates the CD55-LOW and CD55-HIGH fractions — sitting right on and around the CD55 transcription start site. This page tries to understand <em>why there specifically</em>: which transcription factors, according to public K562 ENCODE ChIP-seq data, physically sit on this stretch of DNA, and which of them are known from the literature to be sensitive to CpG methylation.',
     'region-kicker': 'Region', 'region-h2': 'The same window as the K562 page',
     'region-note': 'Coordinates and the significant cluster (LOW vs HIGH, q&lt;0.05) are taken directly from the <a href="k562.html">K562 page</a> — the same window, chr1:207,318,092–207,324,450 (GRCh38), with the CD55 transcription start site at chr1:207,321,678.',

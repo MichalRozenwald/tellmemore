@@ -370,6 +370,7 @@
       <a href="day6VSday35.html">Day 35 vs Day 6</a>
       <a href="k562.html" data-i18n="nav-k562">K562</a>
       <a href="k562-chipseq.html" data-i18n="nav-chipseq">ChIP-seq</a>
+      <a href="k562-tf-raw.html" data-i18n="nav-tfraw">ТФ: сырые данные</a>
       <a href="mesmile-cd55.html">meSMiLE-seq</a>
       <a href="mesmile-cd55.html">meSMiLE-seq</a>
       <a href="cd55-tf-catalog.html" data-i18n="nav-tfcat">Каталог ТФ</a>
@@ -879,6 +880,12 @@
         <h3 data-i18n="chipseq-h3">Кто сидит на промоторе CD55</h3>
         <p data-i18n="chipseq-p">Публичные данные ENCODE ChIP-seq по K562 транскрипционным факторам поверх значимого CpG-кластера со страницы K562 — CTCF и NRF1 как кандидаты на «метилирование мешает связыванию».</p>
         <span class="go"><span data-i18n="chipseq-go">Смотреть ChIP-seq</span> <span class="arrow">→</span></span>
+      </a>
+      <a class="page-card" href="k562-tf-raw.html">
+        <span class="tag amber" data-i18n="tfraw-tag">Данные · сырые файлы</span>
+        <h3 data-i18n="tfraw-h3">Проверка ChIP-seq по сырым файлам</h3>
+        <p data-i18n="tfraw-p">Четыре каталога связывания прочитаны целиком, 3 217 экспериментов в K562, и всё сопоставлено с метилированием ZFPoff на одиночных молекулах. Пять факторов, которых не было в прежнем списке, нашлись; NRF1 не удержал свой сайт.</p>
+        <span class="go"><span data-i18n="tfraw-go">Смотреть проверку</span> <span class="arrow">→</span></span>
       </a>
       <a class="page-card" href="mesmile-cd55.html">
         <span class="tag amber" data-i18n="mesmile-tag">Анализ · meSMiLE-seq</span>
@@ -1455,6 +1462,7 @@ const I18N = {
     'k562-p': 'Другая клеточная линия, сортировка по самому белку CD55 (LOW/HIGH), а не просто edited/unedited. ML-классификаторы, геномные координаты и проверка сигнала на T-клетках.',
     'k562-go': 'Смотреть K562',
     'nav-chipseq': 'ChIP-seq',
+    'nav-tfraw': 'ТФ: сырые данные',
     'mesmile-tag': 'Анализ · meSMiLE-seq',
     'mesmile-h3': 'Измеренная чувствительность к метилированию',
     'mesmile-p': 'Опубликованные энергетические матрицы из Nature Communications (2026), перенесённые на окно CD55: сначала проверка, что мы воспроизводим классификацию авторов, затем предсказание сдвига связывания при переходе CD55-LOW → CD55-HIGH.',
@@ -1480,6 +1488,10 @@ const I18N = {
     'chipseq-h3': 'Кто сидит на промоторе CD55',
     'chipseq-p': 'Публичные данные ENCODE ChIP-seq по K562 транскрипционным факторам поверх значимого CpG-кластера со страницы K562 — CTCF и NRF1 как кандидаты на «метилирование мешает связыванию».',
     'chipseq-go': 'Смотреть ChIP-seq',
+    'tfraw-tag': 'Данные · сырые файлы',
+    'tfraw-h3': 'Проверка ChIP-seq по сырым файлам',
+    'tfraw-p': 'Четыре каталога связывания прочитаны целиком, 3 217 экспериментов в K562, и всё сопоставлено с метилированием ZFPoff на одиночных молекулах. Пять факторов, которых не было в прежнем списке, нашлись; NRF1 не удержал свой сайт.',
+    'tfraw-go': 'Смотреть проверку',
     'nav-tf': 'Механизмы',
     'nav-struct': 'Структуры ДНК',
     'nav-memory': 'Метилирование и память',
@@ -1718,6 +1730,7 @@ const I18N = {
     'k562-p': 'A different cell line, sorted directly on CD55 protein (LOW/HIGH) rather than just edited/unedited. ML classifiers, genomic coordinates, and a cross-check against T-cell data.',
     'k562-go': 'View K562',
     'nav-chipseq': 'ChIP-seq',
+    'nav-tfraw': 'TFs: raw data',
     'mesmile-tag': 'Analysis · meSMiLE-seq',
     'mesmile-h3': 'Measured methylation sensitivity',
     'mesmile-p': 'Published energy matrices from Nature Communications (2026), transferred onto the CD55 window: first a check that we reproduce the authors\' classification, then a prediction of the shift in binding across the CD55-LOW to CD55-HIGH transition.',
@@ -1743,6 +1756,10 @@ const I18N = {
     'chipseq-h3': 'Who sits on the CD55 promoter',
     'chipseq-p': 'Public ENCODE ChIP-seq data for K562 transcription factors, overlaid on the significant CpG cluster from the K562 page — CTCF and NRF1 as candidates for "methylation blocks binding."',
     'chipseq-go': 'View ChIP-seq',
+    'tfraw-tag': 'Data · raw files',
+    'tfraw-h3': 'The ChIP-seq check against the raw files',
+    'tfraw-p': 'Four binding catalogues read in full, 3,217 K562 experiments, all of it set against the ZFPoff methylation on single molecules. Five factors missing from the earlier list are there; NRF1 did not hold its site.',
+    'tfraw-go': 'See the check',
     'nav-tf': 'Mechanisms',
     'nav-struct': 'DNA structures',
     'nav-memory': 'Methylation &amp; memory',
