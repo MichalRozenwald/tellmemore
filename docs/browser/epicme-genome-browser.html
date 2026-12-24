@@ -199,6 +199,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js" crossorigin></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js" crossorigin></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.4/babel.min.js" crossorigin></script>
+<script src="data/cd55_tf_browser.js"></script>
 
 <script>
 const I18N = {
@@ -239,7 +240,7 @@ document.querySelectorAll('#lang-switch button').forEach(b => b.addEventListener
 </script>
 
 <script type="text/babel" data-type="module">
-const { useState, useMemo, useRef } = React;
+const { useState, useMemo, useRef, useEffect } = React;
 
 /* =============================================================================
    CD55 ROI browser — 6,500 bp, 137 CpGs
@@ -248,10 +249,10 @@ const { useState, useMemo, useRef } = React;
    PROVENANCE — read before trusting anything on screen
    -----------------------------------------------------------------------------
    MEASURED (hard coordinates, drawn solid):
-     TSS                hg38 207,321,620  = T2T 206,586,916  (offset 734,704)
-     CRISPRoff spacer   hg38 207,321,713–207,321,732  = +93 .. +112
+     TSS                hg38 207,321,678  = T2T 206,586,974  (offset 734,704)
+     CRISPRoff spacer   hg38 207,321,713–207,321,732  = +35 .. +54
                         GCTGCGACTCGGCGGAGTCC ; T2T 206,587,009–206,587,028
-     ZFPoff target      hg38 207,321,707–207,321,726  = +87 .. +106
+     ZFPoff target      hg38 207,321,707–207,321,726  = +29 .. +48
                         GGCGTAGCTGCGACTCGGcg  (ZFP_CD55 clone B4)
      TF peak positions, ENCODE K562 experiment counts (UCSC TFrPeakClusters)
      KLF4 CACCC-boxes   -667/-652, -310/-302, -106/-95 (PMC10884306)
@@ -283,9 +284,9 @@ const { useState, useMemo, useRef } = React;
      - NaN in the matrices does not distinguish no-coverage from unmethylated.
    ============================================================================= */
 
-const TSS_HG38 = 207321620;
+const TSS_HG38 = 207321678;
 const HG38_MINUS_T2T = 734704;
-const ROI = { lo: -3562, hi: 2938 }; // hg38 207,318,058 .. 207,324,558
+const ROI = { lo: -3620, hi: 2880 }; // hg38 207,318,058 .. 207,324,558
 
 const toHg38 = (rel) => TSS_HG38 + rel;
 const fmtRel = (v) => (v > 0 ? `+${Math.round(v)}` : `${Math.round(v)}`);
@@ -297,7 +298,7 @@ const TARGETS = [
     id: "crisproff",
     name: "CRISPRoff protospacer",
     seq: "GCTGCGACTCGGCGGAGTCC",
-    lo: 93, hi: 112,
+    lo: 35, hi: 54,
     hg38: "chr1:207,321,713–207,321,732",
     t2t: "chr1:206,587,009–206,587,028",
     color: "#E69F00",
@@ -307,51 +308,46 @@ const TARGETS = [
     id: "zfpoff",
     name: "ZFPoff target (clone B4)",
     seq: "GGCGTAGCTGCGACTCGGcg",
-    lo: 87, hi: 106,
+    lo: 29, hi: 48,
     hg38: "chr1:207,321,707–207,321,726",
     t2t: "—",
     color: "#CC79A7",
     status: "measured",
   },
 ];
-const OVERLAP = { lo: 93, hi: 106, seq: "GCTGCGACTCGGcg" };
-const PAM = { lo: 113, hi: 115, seq: "CGG" }; // verified in the ROI sequence
+const OVERLAP = { lo: 35, hi: 48, seq: "GCTGCGACTCGGcg" };
+const PAM = { lo: 55, hi: 57, seq: "CGG" }; // verified in the ROI sequence
 
-/* ---------- TFs: measured positions ---------- */
+/* ---------- TFs: the whole K562 catalogue, generated ----------
+   data/cd55_tf_browser.js, written by cd55-multiomics/scripts/build_browser_tfdata.py from the
+   `cd55mo tf-k562` tables: every factor with a called peak or a UniBind site over this window,
+   in bp from the same TSS as everything else on this page.  Colour = what methyl-SELEX and
+   meSMiLE-seq say in vitro; shape repeats it so the cue survives colour-vision deficiency.    */
+const TFDATA = (typeof window !== "undefined" && window.CD55TFBROWSER) || { tfs: [], counts: {}, editor: {} };
+const TFS = TFDATA.tfs;
+const TFBY = Object.fromEntries(TFS.map((t) => [t.tf, t]));
 const CATS = {
-  meth:  { color: "#009E73", glyph: "triangle",     label: { ru: "Чувствителен к метилированию", en: "Methylation-sensitive" } },
-  polII: { color: "#F0E442", glyph: "circle",       label: { ru: "Машинерия Pol II", en: "Pol II machinery" } },
-  cof:   { color: "#E9EEEA", glyph: "square",       label: { ru: "Коактиватор / прочие", en: "Coactivator / other" } },
-  out:   { color: "#4A5A54", glyph: "diamond",      label: { ru: "Вне значимого блока", en: "Outside the significant block" } },
-  lit:   { color: "#A9B8B0", glyph: "triangleOpen", label: { ru: "Только литература, нет ChIP-seq", en: "Literature only, no ChIP-seq" } },
+  mminus: { color: "#009E73", glyph: "triangle", label: { ru: "Хуже связывается с метилированной ДНК", en: "Binds methylated DNA less well" } },
+  mplus:  { color: "#F0E442", glyph: "square",   label: { ru: "Лучше связывается с метилированной ДНК", en: "Binds methylated DNA better" } },
+  none:   { color: "#A9B8B0", glyph: "circle",   label: { ru: "Нет ин-витро данных", en: "No in vitro call" } },
 };
-const TFS = [
-  { id: "CTCF",   pos: -565,  cat: "meth",  exp: 180, cpg: "#43–86", src: { ru: "ENCODE/UCSC K562; методчувствительность инсулятора — классическая литература", en: "ENCODE/UCSC K562; methylation-sensitive insulator binding — classic literature" } },
-  { id: "NRF1",   pos: -740,  cat: "meth",  exp: 3,   cpg: "#13–43", src: { ru: "ENCODE/UCSC K562; Domcke 2016 Nature 16462", en: "ENCODE/UCSC K562; Domcke 2016 Nature 16462" } },
-  { id: "POLR2A", pos: -117,  cat: "polII", exp: 90,  src: "ENCODE/UCSC K562" },
-  { id: "POLR2A-pS5", pos: -70, cat: "polII", exp: 40, src: "ENCODE/UCSC K562" },
-  { id: "POLR2G", pos: 10,    cat: "polII", exp: 2,   src: "ENCODE/UCSC K562" },
-  { id: "EP300",  pos: -236,  cat: "cof",   exp: 19,  src: "ENCODE/UCSC K562" },
-  { id: "ATF1",   pos: -239,  cat: "cof",   exp: 2,   src: "ENCODE/UCSC K562" },
-  { id: "NR2C2",  pos: -371,  cat: "cof",   exp: 2,   src: "ENCODE/UCSC K562" },
-  { id: "MAZ",    pos: -3432, cat: "out",   exp: 1,   src: "ENCODE/UCSC K562" },
-  { id: "GATA1",  pos: -3458, cat: "out",   exp: 1,   src: "ENCODE/UCSC K562" },
-  { id: "NFE2",   pos: -3424, cat: "out",   exp: 2,   src: "ENCODE/UCSC K562" },
-  { id: "KLF4-A", pos: -100,  cat: "lit",   exp: 0, cpg: "≈#65", src: "PMC10884306, CACCC −106/−95" },
-  { id: "KLF4-B", pos: -306,  cat: "lit",   exp: 0, cpg: "≈#54", src: "PMC10884306, CACCC −310/−302" },
-  { id: "KLF4-C", pos: -660,  cat: "lit",   exp: 0, cpg: "≈#35", src: "PMC10884306, CACCC −667/−652" },
-];
-const NOT_FOUND = ["TFCP2", "RELA", "NFKB1", "SP1", "CREB1", "KLF1"];
+const tfCat = (t) => (t.cls === "methyl_minus" ? CATS.mminus : t.cls === "methyl_plus" ? CATS.mplus : CATS.none);
+const KIND_LABEL = { 0: { ru: "сайт UniBind", en: "UniBind site" }, 1: { ru: "пик ENCODE", en: "ENCODE peak" },
+                     2: { ru: "пик ChIP-Atlas", en: "ChIP-Atlas peak" }, 3: { ru: "пик ReMap", en: "ReMap peak" } };
+
+/* Checked against the raw files: of the six once listed as absent, only KLF4 and NFKB1 really are.
+   SP1, CREB1, KLF1, TFCP2 and RELA all have peaks here -- see k562-tf-raw.html. */
+const NOT_FOUND = ["KLF4", "NFKB1", "DNMT3B"];
 
 /* ---------- CpG positions: DERIVED FROM THE T2T ROI SEQUENCE ----------
    Not interpolated any more. Every CG dinucleotide in the supplied 6,500 bp
-   T2T v2.0 sequence, position = the C, expressed as bp from TSS 207,321,620.
+   T2T v2.0 sequence, position = the C, expressed as bp from TSS 207,321,678.
    Two independent checks passed:
      - exactly 137 CG dinucleotides, matching the stated CpG count
      - CpG #1 = hg38 207,318,092 and CpG #137 = hg38 207,324,450, which are
        precisely the bounds of the K562 coordinate CSV window. The pipeline's
        window is first-CpG to last-CpG, so this indexing lines up with it.            */
-const CPG_REL=[-3528,-3208,-3149,-2811,-2778,-2764,-2739,-2737,-2714,-2688,-2643,-2611,-2520,-2508,-2504,-1969,-1681,-1536,-1118,-1019,-895,-795,-752,-747,-742,-740,-738,-736,-734,-732,-730,-728,-688,-629,-612,-588,-493,-462,-421,-419,-407,-405,-397,-379,-369,-337,-335,-324,-316,-308,-304,-288,-260,-249,-237,-232,-197,-146,-113,-98,-93,-86,-83,-69,-35,-9,13,42,50,73,78,82,89,97,102,105,113,116,119,121,137,140,142,151,154,156,158,162,166,172,174,177,190,203,234,238,259,262,266,301,315,326,329,355,357,361,370,373,395,398,429,458,461,482,494,518,590,597,610,624,637,815,829,846,883,947,1047,1080,1173,1258,1789,1993,2075,2243,2297,2521,2830];
+const CPG_REL=[-3586,-3266,-3207,-2869,-2836,-2822,-2797,-2795,-2772,-2746,-2701,-2669,-2578,-2566,-2562,-2027,-1739,-1594,-1176,-1077,-953,-853,-810,-805,-800,-798,-796,-794,-792,-790,-788,-786,-746,-687,-670,-646,-551,-520,-479,-477,-465,-463,-455,-437,-427,-395,-393,-382,-374,-366,-362,-346,-318,-307,-295,-290,-255,-204,-171,-156,-151,-144,-141,-127,-93,-67,-45,-16,-8,15,20,24,31,39,44,47,55,58,61,63,79,82,84,93,96,98,100,104,108,114,116,119,132,145,176,180,201,204,208,243,257,268,271,297,299,303,312,315,337,340,371,400,403,424,436,460,532,539,552,566,579,757,771,788,825,889,989,1022,1115,1200,1731,1935,2017,2185,2239,2463,2772];
 const CPGS = CPG_REL.map((p, k) => ({ idx: k + 1, pos: p, anchor: true }));
 
 /* ---------- data track registry ----------
@@ -371,7 +367,7 @@ const DATA_TRACKS = [
   { id: "d35_d_croff", group: "T-клетки · CRISPRoff · День 35 · ONT 0.7",
     name: "Δ метилирования: CRISPRoff − unedited (T-клетки, День 35)",
     l1: "Δ  CRISPRoff − unedited", l2: "T-клетки · День 35 · 0.7", kind: "delta",
-    note: "Прирост метилирования после сайленсинга. Глобально 58,7 % против 19,7 %. Провал на +97…+113 — след dCas9." },
+    note: "Прирост метилирования после сайленсинга. Глобально 58,7 % против 19,7 %. Провал на +39…+55 — след dCas9." },
   { id: "d35_croff", group: "T-клетки · CRISPRoff · День 35 · ONT 0.7",
     name: "Метилирование: CRISPRoff (T-клетки, День 35, n=326)",
     l1: "CRISPRoff", l2: "T-клетки · День 35 · n=326", kind: "level", note: "Глобально 58,7 %." },
@@ -383,7 +379,7 @@ const DATA_TRACKS = [
   { id: "d6_delta", group: "T-клетки · CRISPRoff · День 6 · ONT 0.7",
     name: "Δ метилирования: CRISPRoff − unedited (T-клетки, День 6)",
     l1: "Δ  CRISPRoff − unedited", l2: "T-клетки · День 6 · 0.7", kind: "delta",
-    note: "Тот же провал на +97…+113 в независимом наборе. r с Днём 35 = 0,943." },
+    note: "Тот же провал на +39…+55 в независимом наборе. r с Днём 35 = 0,943." },
   { id: "d6_croff", group: "T-клетки · CRISPRoff · День 6 · ONT 0.7",
     name: "Метилирование: CRISPRoff (T-клетки, День 6, n=2 282)",
     l1: "CRISPRoff", l2: "T-клетки · День 6 · n=2 282", kind: "level", note: "Глобально 41,7 %." },
@@ -437,7 +433,7 @@ const DATA_TRACKS_EN = {
   d35_d_croff: { group: "T cells · CRISPRoff · Day 35 · ONT 0.7",
     name: "\u0394 methylation: CRISPRoff \u2212 unedited (T cells, Day 35)",
     l1: "\u0394  CRISPRoff \u2212 unedited", l2: "T cells · Day 35 · 0.7",
-    note: "Methylation gain after silencing. 58.7% globally vs 19.7%. Dip at +97…+113 — the dCas9 footprint." },
+    note: "Methylation gain after silencing. 58.7% globally vs 19.7%. Dip at +39…+55 — the dCas9 footprint." },
   d35_croff: { group: "T cells · CRISPRoff · Day 35 · ONT 0.7",
     name: "Methylation: CRISPRoff (T cells, Day 35, n=326)",
     l1: "CRISPRoff", l2: "T cells · Day 35 · n=326", note: "58.7% globally." },
@@ -449,7 +445,7 @@ const DATA_TRACKS_EN = {
   d6_delta: { group: "T cells · CRISPRoff · Day 6 · ONT 0.7",
     name: "\u0394 methylation: CRISPRoff \u2212 unedited (T cells, Day 6)",
     l1: "\u0394  CRISPRoff \u2212 unedited", l2: "T cells · Day 6 · 0.7",
-    note: "Same dip at +97…+113 in an independent dataset. r with Day 35 = 0.943." },
+    note: "Same dip at +39…+55 in an independent dataset. r with Day 35 = 0.943." },
   d6_croff: { group: "T cells · CRISPRoff · Day 6 · ONT 0.7",
     name: "Methylation: CRISPRoff (T cells, Day 6, n=2,282)",
     l1: "CRISPRoff", l2: "T cells · Day 6 · n=2,282", note: "41.7% globally." },
@@ -649,7 +645,8 @@ function CD55Browser({ lang = "ru" }) {
   const [view, setView] = useState({ lo: ROI.lo, hi: ROI.hi });
   const [featureOn, setFeatureOn] = useState({ sig: true, tf: true, cpg: true, targets: true, footprint: true });
   const [dataOn, setDataOn] = useState({ d35_d_croff: true, d6_delta: true, k562_d_07: true });
-  const [tfOn, setTfOn] = useState(() => Object.fromEntries(TFS.map((t) => [t.id, true])));
+  const [tfFilter, setTfFilter] = useState({ minSrc: 4, ubOnly: false, lambert: true, q: "" });
+  const [selTf, setSelTf] = useState(null);
   const [trackData, setTrackData] = useState(() => Object.fromEntries(
     Object.entries(PRELOADED).map(([k, v]) => [k, v.map((val, i) => ({ pos: CPG_REL[i], value: val }))])));
   const [cpgs, setCpgs] = useState(CPGS);
@@ -709,13 +706,61 @@ function CD55Browser({ lang = "ru" }) {
   }
   const onUp = () => { drag.current = null; };
 
+  /* ---------- transcription factors: filter, then pack into lanes ---------- */
+  const tfShown = useMemo(() => {
+    const q = tfFilter.q.trim().toUpperCase();
+    if (q) return TFS.filter((t) => t.tf.includes(q));
+    return TFS.filter((t) => (tfFilter.ubOnly ? t.ub > 0 : t.n >= tfFilter.minSrc) && !(tfFilter.lambert && t.lam === false));
+  }, [tfFilter]);
+
+  const tfLayout = useMemo(() => {
+    const kinds = tfFilter.ubOnly ? ["0"] : ["0", "1", "2", "3"];
+    const items = [];
+    for (const t of tfShown) {
+      const iv = [];
+      for (const k of kinds) for (const ab of (t.sites[k] || [])) if (ab[1] >= view.lo && ab[0] <= view.hi) iv.push([ab[0], ab[1], +k]);
+      if (!iv.length) continue;
+      items.push({ t, iv, lo: Math.min(...iv.map((v) => v[0])), hi: Math.max(...iv.map((v) => v[1])) });
+    }
+    items.sort((a, b) => a.lo - b.lo || a.t.tf.localeCompare(b.t.tf));
+    const ends = [], placed = [];
+    for (const it of items) {
+      const a = x(it.lo) - 3, b = Math.max(x(it.hi), a + 3) + 10 + it.t.tf.length * 5.7;
+      let k = ends.findIndex((e) => a > e);
+      if (k < 0) { k = ends.length; ends.push(b); } else ends[k] = b;
+      placed.push({ ...it, lane: k });
+    }
+    return { placed, lanes: Math.max(1, ends.length) };
+  }, [tfShown, view, tfFilter.ubOnly]);
+
+  const tfLaneCap = Math.floor((520 - 12) / 13);
+  const tfH = 12 + Math.min(tfLayout.lanes, tfLaneCap) * 13;
+  const selT = selTf ? TFBY[selTf] : null;
+  const selU = useMemo(() => new Set(selT ? selT.cpgU : []), [selT]);
+  const selP = useMemo(() => new Set(selT ? selT.cpgP : []), [selT]);
+
+  /* ---------- wheel zoom, centred on the pointer ---------- */
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    const onWheel = (e) => {
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      const at = view.lo + (((e.clientX - r.left) / r.width * W) - PAD_L) / plotW * (view.hi - view.lo);
+      const f = e.deltaY > 0 ? 1.22 : 1 / 1.22;
+      setView(clampView(at - (at - view.lo) * f, at + (view.hi - at) * f));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [view]);
+
   /* ---------- layout ---------- */
   const rows = useMemo(() => {
     const r = [];
     let y = 44;
     const push = (id, type, h, l1, l2) => { r.push({ id, type, y, h, l1, l2 }); y += h + 8; };
     if (featureOn.sig) push("sig", "feature", 30, t2(lang, "Значимые зоны", "Significant zones"), t2(lang, "по координатам", "by coordinates"));
-    if (featureOn.tf) push("tf", "feature", 78, t2(lang, "Транскрипционные", "Transcription"), t2(lang, "факторы · ChIP-seq K562", "factors · ChIP-seq K562"));
+    if (featureOn.tf) push("tf", "feature", tfH, t2(lang, "Транскрипционные", "Transcription"), t2(lang, `факторы · ${tfLayout.placed.length} в окне${tfLayout.lanes > tfLaneCap ? ", не все влезли" : ""}`, `factors · ${tfLayout.placed.length} in view${tfLayout.lanes > tfLaneCap ? ", not all fit" : ""}`));
     if (featureOn.cpg) push("cpg", "feature", 34, "CpG × 137", t2(lang, "из последовательности", "from sequence"));
     if (featureOn.targets) push("targets", "feature", 52, t2(lang, "Сайты-мишени", "Target sites"), "CRISPRoff / ZFPoff / PAM");
     if (featureOn.footprint) push("footprint", "feature", 46, t2(lang, "След комплекса", "Complex footprint"), t2(lang, "оценка, регулируется", "estimate, adjustable"));
@@ -728,7 +773,7 @@ function CD55Browser({ lang = "ru" }) {
       }
     });
     return { list: r, height: y + 34 };
-  }, [featureOn, dataOn, molOpen, molData, molRows, rowH]);
+  }, [featureOn, dataOn, molOpen, molData, molRows, rowH, tfH, tfLayout, tfLaneCap, lang]);
 
   const H = rows.height;
 
@@ -967,7 +1012,7 @@ function CD55Browser({ lang = "ru" }) {
     setMolMsg(notes.join(" · "));
   }
 
-  const selInfo = sel && (TFS.find((t) => t.id === sel) || TARGETS.find((t) => t.id === sel));
+  const selInfo = sel && TARGETS.find((t) => t.id === sel);
 
   return (
     <div className="w-full min-h-screen bg-slate-950 text-slate-200 p-4"
@@ -977,8 +1022,8 @@ function CD55Browser({ lang = "ru" }) {
         <h1 className="text-xl font-semibold text-slate-100">{t2(lang, "Геномный браузер CD55 ROI", "CD55 ROI genome browser")}</h1>
         <p className="text-xs text-slate-400 mb-4 leading-relaxed max-w-3xl">
           {t2(lang,
-            "6 500 п.н., 137 CpG. hg38 chr1:207,318,058–207,324,558 · T2Tv2 chr1:206,583,354–206,589,854. Ось — расстояние от TSS (hg38 207,321,620). Тащите мышью, чтобы двигаться; кнопки ниже — масштаб.",
-            "6,500 bp, 137 CpGs. hg38 chr1:207,318,058–207,324,558 · T2Tv2 chr1:206,583,354–206,589,854. The axis is distance from the TSS (hg38 207,321,620). Drag to pan; the buttons below control zoom.")}
+            "6 500 п.н., 137 CpG. hg38 chr1:207,318,058–207,324,558 · T2Tv2 chr1:206,583,354–206,589,854. Ось — расстояние от TSS (hg38 207,321,678). Тащите мышью, чтобы двигаться; колесо приближает к курсору, двойной щелчок — тоже; кнопки ниже — масштаб.",
+            "6,500 bp, 137 CpGs. hg38 chr1:207,318,058–207,324,558 · T2Tv2 chr1:206,583,354–206,589,854. The axis is distance from the TSS (hg38 207,321,678). Drag to pan; the wheel zooms about the pointer, so does a double click; the buttons below control zoom.")}
         </p>
 
         {/* navigation */}
@@ -988,7 +1033,7 @@ function CD55Browser({ lang = "ru" }) {
           <button onClick={() => goto(ROI.lo, ROI.hi)} className="px-3 py-1.5 rounded border border-slate-700 text-xs text-slate-300">{t2(lang, "Весь ROI", "Whole ROI")}</button>
           <button onClick={() => goto(-1200, 400)} className="px-3 py-1.5 rounded border border-slate-700 text-xs text-slate-300">{t2(lang, "Промотор", "Promoter")}</button>
           <button onClick={() => goto(40, 170)} className="px-3 py-1.5 rounded border border-pink-600 text-xs text-pink-300">{t2(lang, "Сайты-мишени", "Target sites")}</button>
-          <button onClick={() => goto(30, 130)} className="px-3 py-1.5 rounded border border-orange-600 text-xs text-orange-300">{t2(lang, "Пик #78–83 → спейсер", "Peak #78–83 → spacer")}</button>
+          <button onClick={() => goto(0, 120)} className="px-3 py-1.5 rounded border border-orange-600 text-xs text-orange-300">{t2(lang, "Пик #78–83 → спейсер", "Peak #78–83 → spacer")}</button>
           <span className="text-xs text-slate-500 ml-1" style={{ fontFamily: "ui-monospace, monospace" }}>
             {fmtRel(view.lo)} … {fmtRel(view.hi)} · {Math.round(span)} {t2(lang, "п.н.", "bp")} · chr1:{fmtHg38(view.lo)}–{fmtHg38(view.hi)} · {t2(lang, "CpG в окне", "CpGs in view")}: {cpgInView}
           </span>
@@ -998,7 +1043,12 @@ function CD55Browser({ lang = "ru" }) {
         <div className="bg-slate-900 border border-slate-800 rounded-lg overflow-x-auto">
           <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="w-full select-none"
             style={{ minWidth: 720, cursor: drag.current ? "grabbing" : "grab" }}
-            onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp}>
+            onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp}
+            onDoubleClick={(e) => {
+              const r = svgRef.current.getBoundingClientRect();
+              const at = view.lo + (((e.clientX - r.left) / r.width * W) - PAD_L) / plotW * span;
+              setView(clampView(at - (at - view.lo) / 2.2, at + (view.hi - at) / 2.2));
+            }}>
 
             <defs>
               <clipPath id="plot"><rect x={PAD_L} y={0} width={plotW} height={H} /></clipPath>
@@ -1050,16 +1100,22 @@ function CD55Browser({ lang = "ru" }) {
 
                 if (row.id === "tf") return (
                   <g key="tf">
-                    {TFS.filter((t) => tfOn[t.id] && t.pos >= view.lo && t.pos <= view.hi).map((t, i) => {
-                      const c = CATS[t.cat], cy = row.y + 16 + (i % 3) * 21, on = sel === t.id;
+                    {tfLayout.placed.map(({ t, iv, lo, hi, lane }) => {
+                      const cy = row.y + 8 + lane * 13;
+                      if (cy > row.y + row.h - 3) return null;
+                      const c = tfCat(t), on = selTf === t.tf;
                       return (
-                        <g key={t.id} onClick={(e) => { e.stopPropagation(); setSel(on ? null : t.id); }} style={{ cursor: "pointer" }}>
-                          <line x1={x(t.pos)} y1={cy + 6} x2={x(t.pos)} y2={row.y + row.h}
-                            stroke={c.color} strokeOpacity={on ? .9 : .3} strokeWidth={on ? 1.8 : 1}
-                            strokeDasharray={t.cat === "lit" ? "3 3" : "none"} />
-                          {on && <circle cx={x(t.pos)} cy={cy} r="11" fill={c.color} opacity=".2" />}
-                          {glyph(c.glyph, x(t.pos), cy, c.color)}
-                          <text x={x(t.pos) + 9} y={cy + 3.5} fill={on ? "#E9EEEA" : "#A9B8B0"} fontSize="9.5">{t.id}</text>
+                        <g key={t.tf} onClick={(e) => { e.stopPropagation(); setSelTf(on ? null : t.tf); setSel(null); }} style={{ cursor: "pointer" }}>
+                          {iv.map((v, j) => (
+                            <rect key={j} x={x(v[0])} y={cy - (v[2] === 0 ? 4 : 1.6)}
+                              width={Math.max(x(v[1]) - x(v[0]), v[2] === 0 ? 2 : 1)} height={v[2] === 0 ? 8 : 3.2}
+                              fill={c.color} opacity={v[2] === 0 ? (on ? 1 : 0.9) : (on ? 0.5 : 0.22)} rx="1"
+                              stroke={on && v[2] === 0 ? "#E9EEEA" : "none"} strokeWidth="0.8" />
+                          ))}
+                          {t.ed && <rect x={x(lo) - 2} y={cy - 6} width={Math.max(x(hi) - x(lo), 2) + 4} height={12}
+                            fill="none" stroke="#CC79A7" strokeWidth="1" strokeDasharray="2 1.6" rx="2" />}
+                          <text x={Math.max(x(hi), x(lo)) + 5} y={cy + 3.2} fill={on ? "#E9EEEA" : "#A9B8B0"}
+                            fontSize="9" fontWeight={on ? "700" : "400"}>{t.tf}{t.ed ? " \u2736" : ""}</text>
                         </g>
                       );
                     })}
@@ -1068,21 +1124,31 @@ function CD55Browser({ lang = "ru" }) {
 
                 if (row.id === "cpg") return (
                   <g key="cpg">
-                    {visibleCpgs.map((c) => (
-                      <line key={c.idx} x1={x(c.pos)} y1={row.y + 6} x2={x(c.pos)} y2={row.y + 24}
-                        stroke={c.anchor ? "#E9EEEA" : "#6E8079"} strokeWidth={c.anchor ? 1.8 : 1}
-                        strokeDasharray={c.anchor ? "none" : "2 2"} />
-                    ))}
+                    {visibleCpgs.map((c) => {
+                      const hu = selU.has(c.idx), hp = !hu && selP.has(c.idx);
+                      const col = hu ? "#F0E442" : hp ? "#7E7636" : selT ? "#2E3F39" : "#E9EEEA";
+                      return (
+                        <line key={c.idx} x1={x(c.pos)} y1={row.y + (hu ? 3 : 6)} x2={x(c.pos)} y2={row.y + 24}
+                          stroke={col} strokeWidth={hu ? 2.6 : hp ? 1.4 : 1.2} />
+                      );
+                    })}
                     {span < 1500 && visibleCpgs.map((c) => (
-                      <text key={"t" + c.idx} x={x(c.pos)} y={row.y + 33} fill={c.anchor ? "#A9B8B0" : "#6E8079"}
-                        fontSize="8" textAnchor="middle">{c.idx}</text>
+                      <text key={"t" + c.idx} x={x(c.pos)} y={row.y + 33}
+                        fill={selU.has(c.idx) ? "#F0E442" : selT ? "#4A5A54" : "#A9B8B0"}
+                        fontSize="8" fontWeight={selU.has(c.idx) ? "700" : "400"} textAnchor="middle">{c.idx}</text>
                     ))}
+                    {selT && (
+                      <text x={PAD_L + 4} y={row.y + 11} fill="#F0E442" fontSize="9">
+                        {selT.tf}: {selU.size} {t2(lang, "CpG по сайту UniBind", "CpGs by UniBind site")}
+                        {selP.size ? ` \u00b7 ${selP.size} ${t2(lang, "под пиком", "under a peak")}` : ""}
+                      </text>
+                    )}
                   </g>
                 );
 
                 if (row.id === "targets") return (
                   <g key="targets">
-                    <rect x={x(93)} y={row.y - 4} width={Math.max(x(116) - x(93), 2)} height={row.h + 8}
+                    <rect x={x(35)} y={row.y - 4} width={Math.max(x(58) - x(35), 2)} height={row.h + 8}
                       fill="#E9EEEA" opacity="0.07" stroke="#A9B8B0" strokeOpacity="0.5" strokeDasharray="3 3" />
                     {/* overlap shading behind both */}
                     <rect x={x(OVERLAP.lo)} y={row.y} width={Math.max(x(OVERLAP.hi + 1) - x(OVERLAP.lo), 2)}
@@ -1267,17 +1333,17 @@ function CD55Browser({ lang = "ru" }) {
         {/* geometry summary */}
         <div className="mt-3 border border-slate-800 rounded-lg p-3 text-xs leading-relaxed text-slate-300">
           <p className="mb-1">
-            ZFPoff <span className="text-purple-400">+87…+106</span> {t2(lang, "и", "and")} CRISPRoff <span className="text-pink-400">+93…+112</span> {t2(lang, "перекрываются на", "overlap by")} 14 {t2(lang, "п.н.", "bp")} — {t2(lang, "общий фрагмент", "shared fragment")} <span style={{ fontFamily: "ui-monospace, monospace" }}>{OVERLAP.seq}</span> (+93…+106).
+            ZFPoff <span className="text-purple-400">+29…+48</span> {t2(lang, "и", "and")} CRISPRoff <span className="text-pink-400">+35…+54</span> {t2(lang, "перекрываются на", "overlap by")} 14 {t2(lang, "п.н.", "bp")} — {t2(lang, "общий фрагмент", "shared fragment")} <span style={{ fontFamily: "ui-monospace, monospace" }}>{OVERLAP.seq}</span> (+35…+48).
           </p>
           <p className="mb-1 text-slate-300">
-            {t2(lang, "Четыре CpG попадают на протоспейсер и PAM", "Four CpGs fall on the protospacer and PAM")}: <span className="text-slate-100">{t2(lang, "№", "#")}74 (+97), {t2(lang, "№", "#")}75 (+102), {t2(lang, "№", "#")}76 (+105), {t2(lang, "№", "#")}77 (+113)</span>.
+            {t2(lang, "Четыре CpG попадают на протоспейсер и PAM", "Four CpGs fall on the protospacer and PAM")}: <span className="text-slate-100">{t2(lang, "№", "#")}74 (+39), {t2(lang, "№", "#")}75 (+44), {t2(lang, "№", "#")}76 (+47), {t2(lang, "№", "#")}77 (+55)</span>.{" "}
             {t2(lang,
               "Именно на них прирост метилирования проваливается, тогда как соседи слева и справа набирают +50…+85 п.п.",
               "That is exactly where the methylation gain dips, while neighbours on both sides pick up +50…+85 pp.")}
           </p>
           <table className="w-full text-[11px] mt-2">
             <thead><tr className="text-slate-500 text-left">
-              <th className="font-normal py-0.5">{t2(lang, "набор", "dataset")}</th><th className="font-normal">Δ {t2(lang, "на", "at")} +93…+115</th>
+              <th className="font-normal py-0.5">{t2(lang, "набор", "dataset")}</th><th className="font-normal">Δ {t2(lang, "на", "at")} +35…+57</th>
               <th className="font-normal">Δ {t2(lang, "во фланге", "in flank")} ±90 {t2(lang, "п.н.", "bp")}</th><th className="font-normal">{t2(lang, "отношение", "ratio")}</th></tr></thead>
             <tbody className="text-slate-300">
               <tr><td className="py-0.5">Day 35 CRISPRoff</td><td>21,7</td><td>63,8</td><td className="text-amber-400">0,34</td></tr>
@@ -1311,6 +1377,37 @@ function CD55Browser({ lang = "ru" }) {
               </p>
             )}
             {selInfo.src && <p className="text-slate-500 mt-1">{t2(lang, "Источник", "Source")}: {typeof selInfo.src === "object" ? selInfo.src[lang] || selInfo.src.ru : selInfo.src}</p>}
+          </div>
+        )}
+
+        {selT && (
+          <div className="mt-3 border rounded-lg p-3 text-xs" style={{ borderColor: tfCat(selT).color, background: "#111C18" }}>
+            <div className="flex items-center gap-2 mb-2">
+              <svg width="14" height="14" viewBox="0 0 14 14">{glyph(tfCat(selT).glyph, 7, 7, tfCat(selT).color, 5)}</svg>
+              <span className="font-semibold text-slate-100 text-sm">{selT.tf}</span>
+              <span className="text-slate-500">{selT.dbd || (selT.lam === false ? t2(lang, "не ДНК-связывающий фактор", "not a sequence-specific factor") : "")}</span>
+            </div>
+            <p className="text-slate-400">
+              {selT.n}/4 {t2(lang, "каталогов", "catalogues")} ({selT.src}) · ENCODE {selT.enc} · ChIP-Atlas {selT.ca} · ReMap {selT.rm} · UniBind {selT.ub}
+              {selT.summit !== null && <> · {t2(lang, "ближайший саммит", "nearest summit")} {fmtRel(selT.summit)}</>}
+              {selT.tpm !== null && <> · {selT.tpm} TPM</>}
+            </p>
+            <p className="text-slate-300 mt-1">
+              {selU.size > 0
+                ? <>{t2(lang, "Накрывает по сайту UniBind", "Covers, by UniBind site")} ({t2(lang, "до основания", "base resolution")}): <b style={{ color: "#F0E442" }}>CpG {[...selU].join(", ")}</b></>
+                : t2(lang, "Сайта с разрешением до основания в этом окне нет — только пики.", "No base-resolution site in this window — peaks only.")}
+            </p>
+            {selP.size > 0 && (
+              <p className="text-slate-500 mt-1">
+                {t2(lang, "Под пиком", "Under a peak")}: {selP.size} {t2(lang, "CpG. Пик шириной в сотни п.н., поэтому это не значит «сидит на этой CpG».", "CpGs. A peak is hundreds of bp wide, so this does not mean it sits on those CpGs.")}
+              </p>
+            )}
+            {selT.ed && (
+              <p className="mt-1" style={{ color: "#CC79A7" }}>
+                {t2(lang, "Сайт перекрывает собственную мишень редактора (+29…+57): защита этих CpG — след цинкового пальца, а не этого фактора.",
+                         "The site overlaps the editor's own target (+29…+57): protection at those CpGs is the zinc finger's footprint, not this factor's.")}
+              </p>
+            )}
           </div>
         )}
 
@@ -1369,38 +1466,57 @@ function CD55Browser({ lang = "ru" }) {
 
           <div className="border border-slate-800 rounded-lg p-3">
             <h2 className="text-sm font-semibold text-slate-200 mb-2">{t2(lang, "Факторы", "Factors")}</h2>
+            <p className="text-[11px] text-slate-500 mb-2 leading-snug">
+              {t2(lang, `Факторов с пиком или сайтом в этом окне: ${TFDATA.counts.bound} по четырём каталогам, из них собственно ДНК-связывающих — ${TFDATA.counts.lambert}. Выберите фактор, чтобы подсветить CpG, которые он накрывает.`,
+                        `${TFDATA.counts.bound} factors bind this window across four catalogues; ${TFDATA.counts.lambert} of them are sequence-specific. Pick a factor to highlight the CpGs it covers.`)}
+            </p>
+            <input value={tfFilter.q} onChange={(e) => setTfFilter({ ...tfFilter, q: e.target.value })}
+              placeholder={t2(lang, "поиск по имени, напр. SP1", "search by name, e.g. SP1")}
+              className="w-full mb-2 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-xs text-slate-200" />
             <div className="flex flex-wrap gap-1.5 mb-2">
-              {TFS.map((t) => {
-                const c = CATS[t.cat];
+              {[4, 3, 2, 1].map((k) => (
+                <button key={k} onClick={() => setTfFilter({ ...tfFilter, minSrc: k, ubOnly: false, q: "" })}
+                  className="px-2 py-1 rounded border text-xs"
+                  style={{ borderColor: !tfFilter.ubOnly && tfFilter.minSrc === k ? "#009E73" : "#24352E", color: !tfFilter.ubOnly && tfFilter.minSrc === k ? "#E9EEEA" : "#6E8079" }}>
+                  {t2(lang, `${k}+ каталогов`, `${k}+ catalogues`)}
+                </button>
+              ))}
+              <button onClick={() => setTfFilter({ ...tfFilter, ubOnly: !tfFilter.ubOnly, q: "" })}
+                className="px-2 py-1 rounded border text-xs"
+                style={{ borderColor: tfFilter.ubOnly ? "#F0E442" : "#24352E", color: tfFilter.ubOnly ? "#E9EEEA" : "#6E8079" }}>
+                {t2(lang, `Только сайты UniBind (${TFDATA.counts.with_unibind})`, `UniBind sites only (${TFDATA.counts.with_unibind})`)}
+              </button>
+              <button onClick={() => setTfFilter({ ...tfFilter, lambert: !tfFilter.lambert })}
+                className="px-2 py-1 rounded border text-xs"
+                style={{ borderColor: tfFilter.lambert ? "#009E73" : "#24352E", color: tfFilter.lambert ? "#E9EEEA" : "#6E8079" }}>
+                {t2(lang, "Скрыть не-ТФ", "Hide non-TFs")}
+              </button>
+              {selTf && <button onClick={() => setSelTf(null)} className="px-2 py-1 rounded border border-slate-700 text-xs text-slate-400">{t2(lang, "Снять выбор", "Clear selection")}</button>}
+            </div>
+            <div className="flex flex-wrap gap-1.5 mb-3 max-h-24 overflow-y-auto">
+              {tfShown.slice(0, 80).map((t) => {
+                const c = tfCat(t), on = selTf === t.tf;
                 return (
-                  <button key={t.id} onClick={() => setTfOn({ ...tfOn, [t.id]: !tfOn[t.id] })}
-                    className="flex items-center gap-1.5 px-2 py-1 rounded border text-xs"
-                    style={{ borderColor: tfOn[t.id] ? c.color : "#24352E", color: tfOn[t.id] ? "#E9EEEA" : "#6E8079" }}>
-                    <svg width="14" height="14" viewBox="0 0 14 14">{glyph(c.glyph, 7, 7, tfOn[t.id] ? c.color : "#24352E", 5)}</svg>
-                    {t.id}
+                  <button key={t.tf} onClick={() => { setSelTf(on ? null : t.tf); setSel(null); }}
+                    className="flex items-center gap-1 px-1.5 py-0.5 rounded border text-[11px]"
+                    style={{ borderColor: on ? c.color : "#24352E", color: on ? "#E9EEEA" : "#6E8079" }}>
+                    <svg width="11" height="11" viewBox="0 0 14 14">{glyph(c.glyph, 7, 7, c.color, 4.5)}</svg>{t.tf}
                   </button>
                 );
               })}
             </div>
-            <div className="flex gap-2 mb-3">
-              <button onClick={() => setTfOn(Object.fromEntries(TFS.map((t) => [t.id, true])))}
-                className="px-2 py-1 rounded border border-slate-700 text-xs text-slate-400">{t2(lang, "Все", "All")}</button>
-              <button onClick={() => setTfOn(Object.fromEntries(TFS.map((t) => [t.id, false])))}
-                className="px-2 py-1 rounded border border-slate-700 text-xs text-slate-400">{t2(lang, "Ни одного", "None")}</button>
-              <button onClick={() => setTfOn(Object.fromEntries(TFS.map((t) => [t.id, t.cat === "meth"])))}
-                className="px-2 py-1 rounded border border-orange-700 text-xs text-orange-300">{t2(lang, "Только метилчувствительные", "Methylation-sensitive only")}</button>
-            </div>
-            <div className="flex flex-wrap gap-x-3 gap-y-1 mb-3">
+            <div className="flex flex-wrap gap-x-3 gap-y-1 mb-2">
               {Object.entries(CATS).map(([k, c]) => (
                 <span key={k} className="flex items-center gap-1.5 text-[11px] text-slate-500">
                   <svg width="14" height="14" viewBox="0 0 14 14">{glyph(c.glyph, 7, 7, c.color, 5)}</svg>{c.label[lang]}
                 </span>
               ))}
+              <span className="flex items-center gap-1.5 text-[11px]" style={{ color: "#CC79A7" }}>\u2736 {t2(lang, "сайт на мишени редактора", "site on the editor's target")}</span>
             </div>
             <p className="text-[11px] text-slate-500 leading-snug">
-              {t2(lang, "Проверены и не найдены в этом окне", "Checked and not found in this window")}: {NOT_FOUND.join(", ")}. {t2(lang,
-                "Отсутствие пика не опровергает связывание — ChIP-seq ограничен по чувствительности.",
-                "The absence of a peak does not disprove binding — ChIP-seq is sensitivity-limited.")}
+              {t2(lang, "Толстая полоса — сайт UniBind, разрешение до основания. Тонкая — область пика ChIP-seq, сотни п.н.: она говорит «где-то здесь», а не «на этой CpG».",
+                        "A thick bar is a UniBind site, base resolution. A thin bar is a ChIP-seq peak region, hundreds of bp: it says \u201csomewhere here\u201d, not \u201con this CpG\u201d.")}
+              {" "}{t2(lang, "Проверены по сырым файлам и действительно отсутствуют", "Checked against the raw files and genuinely absent")}: {NOT_FOUND.join(", ")}.
             </p>
           </div>
         </div>
@@ -1462,9 +1578,9 @@ function CD55Browser({ lang = "ru" }) {
           <p className="mb-1"><span className="text-slate-200">{t2(lang, "Проверено по последовательности", "Verified against the sequence")}:</span> {t2(lang,
             "в 6 500 п.н. ровно 137 CG; CpG №1 = 207 318 092 и CpG №137 = 207 324 450 — в точности границы координатного окна K562. Обе мишени найдены по заявленным координатам. PAM = CGG, плюс-цепь. Ширина следа комплекса — по-прежнему регулируемая оценка, не измерение.",
             "the 6,500 bp contain exactly 137 CGs; CpG #1 = 207,318,092 and CpG #137 = 207,324,450 — precisely the bounds of the K562 coordinate window. Both targets were found at their stated coordinates. PAM = CGG, plus strand. The complex footprint width is still an adjustable estimate, not a measurement.")}</p>
-          <p className="mb-1"><span className="text-amber-400">{t2(lang, "Расхождение", "Discrepancy")}:</span> {t2(lang,
-            "подписи индексов CpG в прежних заметках не сходятся с последовательностью. Пик +58…+84 — это CpG №70–72, а не №78–83; сдвиг плавает (−1 … −11) вдоль локуса. Координаты пика при этом верны, и разрыв 9 п.н. до протоспейсера сохраняется. Разрешить может только координатный CSV.",
-            "the CpG index labels in the earlier notes do not match the sequence. The +58…+84 peak is CpG #70–72, not #78–83; the shift drifts (−1 … −11) along the locus. The peak coordinates themselves are correct, and the 9 bp gap to the protospacer holds. Only the coordinate CSV can settle it for good.")}</p>
+          <p className="mb-1"><span className="text-amber-400">{t2(lang, "Исправлено", "Fixed")}:</span> {t2(lang,
+            "эта страница раньше считала от TSS 207 321 620, а значимые зоны уже были отложены от 207 321 678, так что CpG и зоны расходились на 58 п.н. — отсюда и прежняя заметка, будто индексы CpG не сходятся. Теперь всё отложено от 207 321 678: пик +58…+84 — это ровно CpG №78–83, блок −1 077…+1 935 — ровно CpG №20–132, а в мишени ZFPoff лежат CpG №73–76.",
+            "this page used to measure from TSS 207,321,620 while the significant zones were already drawn from 207,321,678, so the CpGs and the zones sat 58 bp apart — which is what the earlier note about mismatched CpG indices was really seeing. Everything now comes from 207,321,678: the +58…+84 peak is exactly CpG #78–83, the −1,077…+1,935 block exactly CpG #20–132, and the ZFPoff target holds CpG #73–76.")}</p>
           <p className="mb-1"><span className="text-slate-200">{t2(lang, "Терминология", "Terminology")}:</span> {t2(lang,
             "контрольные образцы без редактирования везде называются",
             "unedited control samples are called")} <span className="text-slate-100">unedited</span> {t2(lang,
