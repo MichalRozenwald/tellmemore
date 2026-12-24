@@ -59,7 +59,7 @@ https://www.encodeproject.org/experiments/ENCSR387QUV/
 | Verified ENCODE | none in a native context |
 | All ENCODE | https://www.encodeproject.org/search/?type=Experiment&assay_title=TF+ChIP-seq&status=released&target.label=KLF4 |
 | Other cell lines | ENCODE has eGFP-tagged KLF4 in HEK293 only. GEO: vascular endothelial KLF4 ChIP-seq (laminar-shear-stress studies); iPSC reprogramming time-course series; mouse ESC GSE11431 |
-| K562 / T-cell status | **Not profiled in K562 or T cells.** Absence carries no evidence about CD55 — KLF4 was simply never an ENCODE K562 priority target |
+| K562 / T-cell status | **Not profiled in K562 or T cells** (and KLF4 is not expressed in K562), **but it has promoter peaks in 16 other cell types across four catalogues — see the cross-cell-type analysis, Dec 2026.** Absence carries no evidence about CD55 — KLF4 was simply never an ENCODE K562 priority target |
 | Role in CD55 regulation | Three CACCC-box sites near the TSS; the leading proposed activator. Hypothesis remains motif-based and functional, not ChIP-confirmed in K562 |
 | Reference | https://pmc.ncbi.nlm.nih.gov/articles/PMC10884306/ |
 

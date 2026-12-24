@@ -448,7 +448,7 @@
         <span class="legend-item"><span class="legend-key" style="background:#6E8079;border-radius:50%;width:11px;"></span><span data-i18n="lg6">ChIP-seq K562, прочие факторы</span></span>
       </div>
 
-      <figcaption data-i18n="fig1-cap">Позиции ТФ — центры ChIP-seq пиков K562 (ENCODE через UCSC API), проверенные вручную. CACCC-сайты KLF4 — из литературы, не ChIP-seq: прямого ChIP-подтверждения KLF4 в этом окне нет ни в одной клеточной линии. Ось — выведенный TSS, см. раздел 1. Структурные дорожки (G4, Z-ДНК, R-петли) лягут между блоком CpG и осью — сейчас эта полоса пуста, потому что ничего не посчитано.</figcaption>
+      <figcaption data-i18n="fig1-cap">Позиции ТФ — центры ChIP-seq пиков K562 (ENCODE через UCSC API), проверенные вручную. CACCC-сайты KLF4 — из литературы, не ChIP-seq: в K562 его никогда не измеряли, потому что KLF4 там не экспрессируется. В 16 других типах клеток по четырём каталогам пики на промоторе у него есть (дополнено 23 декабря 2026). Ось — выведенный TSS, см. раздел 1. Структурные дорожки (G4, Z-ДНК, R-петли) лягут между блоком CpG и осью — сейчас эта полоса пуста, потому что ничего не посчитано.</figcaption>
     </figure>
   </section>
 
@@ -1230,7 +1230,7 @@ const I18N = {
     'lg1':'Значимые CpG, LOW vs HIGH (q&lt;0,05)','lg2':'Пик дифференциала #78–83',
     'lg3':'Протоспейсер CRISPRoff (T-клетки)','lg4':'CACCC-сайты KLF4 (литература)',
     'lg5':'ChIP-seq K562, метилирование-чувствительный ТФ','lg6':'ChIP-seq K562, прочие факторы',
-    'fig1-cap':'Позиции ТФ — центры ChIP-seq пиков K562 (ENCODE через UCSC API), проверенные вручную. CACCC-сайты KLF4 — из литературы, не ChIP-seq: прямого ChIP-подтверждения KLF4 в этом окне нет ни в одной клеточной линии. Ось — выведенный TSS, см. раздел 1. Структурные дорожки (G4, Z-ДНК, R-петли) лягут между блоком CpG и осью — сейчас эта полоса пуста, потому что ничего не посчитано.',
+    'fig1-cap':'Позиции ТФ — центры ChIP-seq пиков K562 (ENCODE через UCSC API), проверенные вручную. CACCC-сайты KLF4 — из литературы, не ChIP-seq: в K562 его никогда не измеряли, потому что KLF4 там не экспрессируется. В 16 других типах клеток по четырём каталогам пики на промоторе у него есть (дополнено 23 декабря 2026). Ось — выведенный TSS, см. раздел 1. Структурные дорожки (G4, Z-ДНК, R-петли) лягут между блоком CpG и осью — сейчас эта полоса пуста, потому что ничего не посчитано.',
 
     's3-h2':'3. 2D: небиформная ДНК',
     's3-lede':'Семь классов структур, которые могут возникать в промоторной области. Для каждого — последовательностная подпись, документированная связь с 5mC, чем считать и что это предсказывает для наших групп LOW / HIGH / BASE.',
@@ -1539,7 +1539,7 @@ const I18N = {
     'lg1':'Significant CpGs, LOW vs HIGH (q&lt;0.05)','lg2':'Differential peak #78–83',
     'lg3':'CRISPRoff protospacer (T cells)','lg4':'KLF4 CACCC sites (literature)',
     'lg5':'K562 ChIP-seq, methylation-sensitive TF','lg6':'K562 ChIP-seq, other factors',
-    'fig1-cap':'TF positions are K562 ChIP-seq peak centres (ENCODE via the UCSC API), verified by hand. The KLF4 CACCC sites come from the literature, not ChIP-seq: there is no direct ChIP confirmation of KLF4 in this window in any cell line. The axis uses the derived TSS, see section 1. Structure tracks (G4, Z-DNA, R-loops) will sit between the CpG block and the axis — that lane is empty right now because nothing has been computed.',
+    'fig1-cap':'TF positions are K562 ChIP-seq peak centres (ENCODE via the UCSC API), verified by hand. The KLF4 CACCC sites come from the literature, not ChIP-seq: in K562 it has never been assayed, because KLF4 is not expressed there. It does have promoter peaks in 16 other cell types across four catalogues (added 23 December 2026). The axis uses the derived TSS, see section 1. Structure tracks (G4, Z-DNA, R-loops) will sit between the CpG block and the axis — that lane is empty right now because nothing has been computed.',
 
     's3-h2':'3. 2D: non-B DNA',
     's3-lede':'Seven classes of structure that can arise in a promoter region. For each: the sequence signature, the documented relationship with 5mC, what to compute it with, and what it would predict for our LOW / HIGH / BASE groups.',
