@@ -275,6 +275,19 @@
     </div>
   </section>
 
+  <!-- ============ FILM ============ -->
+  <section>
+    <h2 data-i18n="sv-h2">Фильм: та же страница за четыре минуты</h2>
+    <p class="lede" data-i18n="sv-lede">Короткий озвученный пересказ разделов 4, 5 и 6 — с теми же числами и теми же оговорками. Плюс то, чего на странице ещё нет: след редактирования по каждому CpG и связь прироста с занятостью белками. Язык дорожки переключается вместе с языком страницы.</p>
+    <figure>
+      <video id="film" controls preload="none" playsinline poster="media/cd55-structures-poster.jpg"
+             data-src-ru="media/cd55-structures.ru.mp4" data-src-en="media/cd55-structures.en.mp4"
+             src="media/cd55-structures.ru.mp4" style="width:100%;border-radius:var(--radius);border:1px solid var(--line);background:#000;">
+      </video>
+      <figcaption data-i18n="sv-cap">3 мин 51 с · 1280×720 · озвучка синтезирована офлайн (piper), два голоса: второй читает оговорки и отрицательные результаты.</figcaption>
+    </figure>
+  </section>
+
   <!-- ============ 1. COORDINATES ============ -->
   <section>
     <h2 data-i18n="s1-h2">1. Система координат</h2>
@@ -786,9 +799,64 @@
     </div>
   </section>
 
+  <!-- ============ 8. CELL TYPES ============ -->
+  <section>
+    <h2 data-i18n="sk-h2">8. То же окно в четырёх типах клеток</h2>
+    <p class="lede" data-i18n="sk-lede">K562, GM12878 и первичные CD4 T-клетки — в покое и активированные. Для всех четырёх есть Hi-C, CTCF ChIP-seq и ChIA-PET из ENCODE, поэтому 3D можно сравнивать напрямую. С небиформными структурами так не получится, и это главный пробел.</p>
+
+    <div class="tbl-wrap" id="cells">
+      <table class="tbl">
+        <thead><tr>
+          <th data-i18n="sk-th">Показатель</th>
+          <th class="num">K562</th><th class="num">GM12878</th>
+          <th class="num" data-i18n="sk-t0">CD4 T, покой</th><th class="num" data-i18n="sk-t1">CD4 T, активир.</th>
+        </tr></thead>
+        <tbody>
+          <tr><td data-i18n="sk-r1">Компартмент (PC1)</td><td class="num">A +1.41</td><td class="num">A +0.95</td><td class="num">A +1.21</td><td class="num">A +0.81</td></tr>
+          <tr><td data-i18n="sk-r2">Домен вокруг TSS</td><td class="num">320 кб</td><td class="num">80 кб</td><td class="num">95 / 230 кб</td><td class="num">95 кб</td></tr>
+          <tr><td data-i18n="sk-r3">Петель из промотора (Hi-C)</td><td class="num">7</td><td class="num">5</td><td class="num">5</td><td class="num">10</td></tr>
+          <tr><td data-i18n="sk-r4">Пиков CTCF в ROI</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">2</td></tr>
+          <tr><td data-i18n="sk-r5">CTCF, максимум в ROI</td><td class="num">31x</td><td class="num">29x</td><td class="num">7x</td><td class="num">6x</td></tr>
+          <tr><td data-i18n="sk-r6">CTCF на якоре +83 кб</td><td class="num">212</td><td class="num">82</td><td class="num">114</td><td class="num">199</td></tr>
+          <tr><td data-i18n="sk-r7">Петля промотор → конец гена</td><td class="num">вызвана</td><td class="num">вызвана</td><td class="num">не вызвана</td><td class="num">вызвана</td></tr>
+          <tr><td data-i18n="sk-r8">ChIA-PET из ROI: CTCF / Pol II</td><td class="num">3 / 34</td><td class="num">30 / 13</td><td class="num">26 / 68</td><td class="num">21 / 18</td></tr>
+          <tr><td data-i18n="sk-r9">Метилирование ROI, среднее</td><td class="num">0,14</td><td class="num">0,20</td><td class="num">0,22–0,26</td><td class="num">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure>
+      <img src="media/k1_three_d_by_cell.png" alt="" style="width:100%;border-radius:var(--radius);">
+      <figcaption data-i18n="sk-f1">Те же девять показателей, заливкой показано положение значения между минимумом и максимумом строки.</figcaption>
+    </figure>
+
+    <ul class="plain">
+      <li data-i18n="sk-l1"><strong>Рамка одна и та же.</strong> Локус в активном компартменте A во всех четырёх типах клеток, и сильный сайт CTCF за концом гена (+83 кб) есть везде. Различается не наличие архитектуры, а её размер и чёткость.</li>
+      <li data-i18n="sk-l2"><strong>Домен разный.</strong> 320 кб в K562, 80 кб в GM12878, 95 кб в активированных T-клетках, и вложенные 95 и 230 кб в покоящихся. Правый край около 207,40 Мб общий.</li>
+      <li data-i18n="sk-l3"><strong>Петля промотор → конец гена вызвана в 3 из 4.</strong> Исключение — покоящиеся CD4 T-клетки. Но там же ChIA-PET по CTCF даёт 26 контактов из ROI, так что это скорее чувствительность одного эксперимента, чем отсутствие петли.</li>
+      <li data-i18n="sk-l4"><strong>CTCF на промоторе слабее в T-клетках.</strong> Максимум в ROI 31x в K562 и 29x в GM12878 против 7x и 6x в T-клетках; в покоящихся пик вообще не вызван. На дальнем якоре сигнал сильный у всех — то есть различие локальное, на промоторе.</li>
+      <li data-i18n="sk-l5"><strong>Метилирование: форма одна, уровень разный.</strong> Остров пуст во всех клетках, фланги метилированы во всех. Среднее по ROI: 0,14 в K562, 0,20 в GM12878, 0,22–0,26 в T-клетках.</li>
+      <li data-i18n="sk-l6"><strong>Наш нанопор согласуется с чужим WGBS.</strong> Для тех же клеток: K562 0,15 против 0,14, CD4 T 0,20 против 0,22–0,26. Разные методы, разные доноры — и один и тот же профиль.</li>
+    </ul>
+
+    <figure>
+      <img src="media/k2_ctcf_two_anchors.png" alt="" style="width:100%;border-radius:var(--radius);">
+      <figcaption data-i18n="sk-f2">CTCF ChIP-seq на двух якорях петли. Слева промотор, справа сайт за концом гена.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="media/k3_methylation_by_cell.png" alt="" style="width:100%;border-radius:var(--radius);">
+      <figcaption data-i18n="sk-f3">Метилирование того же окна тремя методами: ENCODE WGBS, атлас WGBS и наш нанопор.</figcaption>
+    </figure>
+
+    <div class="callout">
+      <span data-i18n="sk-gap"><strong>Чего сравнить нельзя.</strong> Hi-C, CTCF и ChIA-PET есть для всех четырёх типов клеток — а карт небиформной ДНК для GM12878 и первичных T-клеток нет ни одной. G-квадруплекс измеряли в K562, HeLa и HEK293T; i-мотив — в HEK293T; R-петли — в K562, NT2, HeLa и HEK293; зонд Z-ДНК — в HeLa. Поэтому весь раздел 4 этой страницы говорит о K562 и чужих линиях, и переносить его на T-клетки нельзя. Это не вывод, а дыра в данных: чтобы её закрыть, нужен BG4 или G4 CUT&amp;Tag на наших отсортированных T-клетках.</span>
+    </div>
+  </section>
+
   <!-- ============ 8. CAVEATS ============ -->
   <section>
-    <h2 data-i18n="s8-h2">8. Оговорки</h2>
+    <h2 data-i18n="s8-h2">9. Оговорки</h2>
     <ul class="plain">
       <li data-i18n="s8-l1">Предсказание и эксперимент — разные вещи, и в таблице раздела 4 они помечены разными метками. Янтарная метка означает, что посчитан мотив по последовательности: такие предсказания дают много ложных срабатываний, и сами по себе не доказывают, что структура существует в клетке.</li>
       <li data-i18n="s8-l2">Экспериментальные треки сняты не на наших клетках: BG4 и G4-seq — K562 и голая ДНК, i-мотив — HEK293T, R-петли — сводка RLBase по 229 образцам, Z-ДНК-зонд — HeLa. Совпадение координат с нашим окном не означает, что структура есть в отредактированных T-клетках.</li>
@@ -909,6 +977,33 @@
 <script>
 const I18N = {
   ru: {
+    'sv-h2':'Фильм: та же страница за четыре минуты',
+    'sv-lede':'Короткий озвученный пересказ разделов 4, 5 и 6 — с теми же числами и теми же оговорками. Плюс то, чего на странице ещё нет: след редактирования по каждому CpG и связь прироста с занятостью белками. Язык дорожки переключается вместе с языком страницы.',
+    'sv-cap':'3 мин 51 с · 1280×720 · озвучка синтезирована офлайн (piper), два голоса: второй читает оговорки и отрицательные результаты.',
+    'sk-h2':'8. То же окно в четырёх типах клеток',
+    'sk-lede':'K562, GM12878 и первичные CD4 T-клетки — в покое и активированные. Для всех четырёх есть Hi-C, CTCF ChIP-seq и ChIA-PET из ENCODE, поэтому 3D можно сравнивать напрямую. С небиформными структурами так не получится, и это главный пробел.',
+    'sk-th':'Показатель',
+    'sk-t0':'CD4 T, покой',
+    'sk-t1':'CD4 T, активир.',
+    'sk-f1':'Те же девять показателей, заливкой показано положение значения между минимумом и максимумом строки.',
+    'sk-f2':'CTCF ChIP-seq на двух якорях петли. Слева промотор, справа сайт за концом гена.',
+    'sk-f3':'Метилирование того же окна тремя методами: ENCODE WGBS, атлас WGBS и наш нанопор.',
+    'sk-r1':'Компартмент (PC1)',
+    'sk-r2':'Домен вокруг TSS',
+    'sk-r3':'Петель из промотора (Hi-C)',
+    'sk-r4':'Пиков CTCF в ROI',
+    'sk-r5':'CTCF, максимум в ROI',
+    'sk-r6':'CTCF на якоре +83 кб',
+    'sk-r7':'Петля промотор → конец гена',
+    'sk-r8':'ChIA-PET из ROI: CTCF / Pol II',
+    'sk-r9':'Метилирование ROI, среднее',
+    'sk-l1':'<strong>Рамка одна и та же.</strong> Локус в активном компартменте A во всех четырёх типах клеток, и сильный сайт CTCF за концом гена (+83 кб) есть везде. Различается не наличие архитектуры, а её размер и чёткость.',
+    'sk-l2':'<strong>Домен разный.</strong> 320 кб в K562, 80 кб в GM12878, 95 кб в активированных T-клетках, и вложенные 95 и 230 кб в покоящихся. Правый край около 207,40 Мб общий.',
+    'sk-l3':'<strong>Петля промотор → конец гена вызвана в 3 из 4.</strong> Исключение — покоящиеся CD4 T-клетки. Но там же ChIA-PET по CTCF даёт 26 контактов из ROI, так что это скорее чувствительность одного эксперимента, чем отсутствие петли.',
+    'sk-l4':'<strong>CTCF на промоторе слабее в T-клетках.</strong> Максимум в ROI 31x в K562 и 29x в GM12878 против 7x и 6x в T-клетках; в покоящихся пик вообще не вызван. На дальнем якоре сигнал сильный у всех — то есть различие локальное, на промоторе.',
+    'sk-l5':'<strong>Метилирование: форма одна, уровень разный.</strong> Остров пуст во всех клетках, фланги метилированы во всех. Среднее по ROI: 0,14 в K562, 0,20 в GM12878, 0,22–0,26 в T-клетках.',
+    'sk-l6':'<strong>Наш нанопор согласуется с чужим WGBS.</strong> Для тех же клеток: K562 0,15 против 0,14, CD4 T 0,20 против 0,22–0,26. Разные методы, разные доноры — и один и тот же профиль.',
+    'sk-gap':'<strong>Чего сравнить нельзя.</strong> Hi-C, CTCF и ChIA-PET есть для всех четырёх типов клеток — а карт небиформной ДНК для GM12878 и первичных T-клеток нет ни одной. G-квадруплекс измеряли в K562, HeLa и HEK293T; i-мотив — в HEK293T; R-петли — в K562, NT2, HeLa и HEK293; зонд Z-ДНК — в HeLa. Поэтому весь раздел 4 этой страницы говорит о K562 и чужих линиях, и переносить его на T-клетки нельзя. Это не вывод, а дыра в данных: чтобы её закрыть, нужен BG4 или G4 CUT&amp;Tag на наших отсортированных T-клетках.',
     's4-callout':'<strong>Что метка значит, и чего она не значит.</strong> Синяя «эксперимент» — структуру видели прибором, но в чужих клетках и чужим методом: BG4 и G4-seq, iMab, RLBase, Hi-C. Ни один из этих треков не снят на отсортированных фракциях HIGH и LOW, а часть — вообще не на K562. Янтарная «по последовательности» — посчитан только мотив: место, где структура возможна, а не доказана. Отдельно стоит отрицательный результат, которого в таблице не видно: Z-ДНК-зонд Zaa (ChIP-seq, HeLa) не даёт на CD55 ни одного вызванного сайта — есть лишь слабый подъём сигнала ровно над (GC)×9, который сам по себе ничего не доказывает. Длиннейший инвертированный повтор — 30 bp, зеркальный — 56 bp; домен вокруг локуса: 320 кб в K562, 80 кб в GM12878, 95 кб и 230 кб вложенно в покоящихся CD4 T-клетках, 95 кб в активированных. Все значения взяты из <code>data/structure/</code> пайплайна cd55-multiomics (<code>cd55mo structure</code>).',
     'st-exp':'эксперимент','st-seq':'по последовательности',
     's4-m1':'G4-seq, BG4 ChIP-seq','s4-m3':'Non-B DB + свой скан','s4-m6':'свой скан + Non-B DB',
@@ -1126,7 +1221,7 @@ const I18N = {
     's7-callout':'<strong>Две проверки перед тем, как чему-то верить.</strong> Первая: координаты выхода этих программ — относительно начала окна, а не хромосомы. Прибавить 207 318 091 (или 207 318 092, в зависимости от того, 0- или 1-based выход) и проверить на известной точке — TSS должен лечь на chr1:207,321,678, а пик CpG #78–83 на chr1:207,321,736. Вторая: у всех этих предсказателей высокая доля ложных срабатываний. Предсказание G4 — это не G4. Ценность имеет только совпадение предсказания с независимым экспериментальным треком (G4-seq, DRIP-seq, Non-B DB) или с нашим собственным сигналом метилирования.',
     's7-callout2':'<strong>Что можно посчитать до всякой последовательности.</strong> Три анализа из этой страницы не требуют ни референса, ни новых экспериментов — только уже лежащие на Skynet <code>.npy</code> матрицы: периодичность ~10 bp в дельте HIGH−LOW (H4), асимметрия метилирования между цепями (i-мотив), бимодальность и внутриэлементная корреляция по молекулам (H7). С них и стоит начать.',
 
-    's8-h2':'8. Оговорки',
+    's8-h2':'9. Оговорки',
     's8-l1':'Предсказание и эксперимент — разные вещи, и в таблице раздела 4 они помечены разными метками. Янтарная метка означает, что посчитан мотив по последовательности: такие предсказания дают много ложных срабатываний, и сами по себе не доказывают, что структура существует в клетке.',
     's8-l2':'Экспериментальные треки сняты не на наших клетках: BG4 и G4-seq — K562 и голая ДНК, i-мотив — HEK293T, R-петли — сводка RLBase по 229 образцам, Z-ДНК-зонд — HeLa. Совпадение координат с нашим окном не означает, что структура есть в отредактированных T-клетках.',
     's8-l3':'H0 не отвергнута, и проверить её стало труднее: сайт ZFP теперь известен (+29…+48) и перекрывается с протоспейсером CRISPRoff на 14 из 20 bp, так что два редактора садятся почти в одно место и плохо различают «след эффектора» и «свойство локуса».',
@@ -1159,6 +1254,33 @@ const I18N = {
   },
 
   en: {
+    'sv-h2':'Film: this page in four minutes',
+    'sv-lede':'A short narrated walk through sections 4, 5 and 6 — the same numbers and the same caveats. Plus what the page does not yet show: the editing footprint at every CpG, and how the gain lines up with protein occupancy. The soundtrack follows the page language.',
+    'sv-cap':'3 min 33 s · 1280×720 · the voice-over is synthesised offline (piper); the second voice reads the caveats and the negative results.',
+    'sk-h2':'8. The same window in four cell types',
+    'sk-lede':'K562, GM12878 and primary CD4 T cells, resting and activated. All four have Hi-C, CTCF ChIP-seq and ChIA-PET in ENCODE, so the 3D layer can be compared directly. The non-B layer cannot, and that is the main gap.',
+    'sk-th':'Measure',
+    'sk-t0':'CD4 T, resting',
+    'sk-t1':'CD4 T, activated',
+    'sk-f1':'The same nine measures; the fill shows where a value sits between the row\'s minimum and maximum.',
+    'sk-f2':'CTCF ChIP-seq at the two loop anchors. Promoter on the left, the site past the gene end on the right.',
+    'sk-f3':'Methylation of the same window by three assays: ENCODE WGBS, the WGBS atlas and our nanopore.',
+    'sk-r1':'A/B compartment (PC1)',
+    'sk-r2':'Domain around the TSS',
+    'sk-r3':'Loops from the promoter (Hi-C)',
+    'sk-r4':'CTCF peaks in the ROI',
+    'sk-r5':'CTCF, maximum in the ROI',
+    'sk-r6':'CTCF at the +83 kb anchor',
+    'sk-r7':'Promoter → gene-end loop',
+    'sk-r8':'ChIA-PET from the ROI: CTCF / Pol II',
+    'sk-r9':'ROI methylation, mean',
+    'sk-l1':'<strong>The frame is the same.</strong> The locus is in the active A compartment in all four cell types, and the strong CTCF site past the gene end (+83 kb) is there in every one. What differs is not whether the architecture exists but its size and sharpness.',
+    'sk-l2':'<strong>The domain differs.</strong> 320 kb in K562, 80 kb in GM12878, 95 kb in activated T cells, and a nested 95 and 230 kb in resting ones. The right edge near 207.40 Mb is shared.',
+    'sk-l3':'<strong>The promoter-to-gene-end loop is called in 3 of 4.</strong> The exception is resting CD4 T cells. But CTCF ChIA-PET there gives 26 contacts from the ROI, so this is more likely the sensitivity of one experiment than a missing loop.',
+    'sk-l4':'<strong>Promoter CTCF is weaker in T cells.</strong> The maximum in the ROI is 31x in K562 and 29x in GM12878 against 7x and 6x in T cells; in resting cells no peak is called at all. At the distal anchor the signal is strong in all four, so the difference is local, at the promoter.',
+    'sk-l5':'<strong>Methylation: one shape, different levels.</strong> The island is empty in every cell type and the flanks are methylated in every one. ROI mean: 0.14 in K562, 0.20 in GM12878, 0.22–0.26 in T cells.',
+    'sk-l6':'<strong>Our nanopore agrees with other people\'s WGBS.</strong> For the same cell types: K562 0.15 against 0.14, CD4 T 0.20 against 0.22–0.26. Different assays, different donors, the same profile.',
+    'sk-gap':'<strong>What cannot be compared.</strong> Hi-C, CTCF and ChIA-PET exist for all four cell types — and there is not one non-B DNA map for GM12878 or for primary T cells. G-quadruplex was measured in K562, HeLa and HEK293T; the i-motif in HEK293T; R-loops in K562, NT2, HeLa and HEK293; the Z-DNA probe in HeLa. So the whole of section 4 speaks about K562 and other people\'s lines, and it cannot be carried over to T cells. That is not a conclusion but a hole in the data: closing it needs BG4 or G4 CUT&amp;Tag on our own sorted T cells.',
     's4-callout':'<strong>What the label means, and what it does not.</strong> Blue “experiment” — the structure was seen by an instrument, but in other people’s cells and by another method: BG4 and G4-seq, iMab, RLBase, Hi-C. None of these tracks was measured on the sorted HIGH and LOW fractions, and some are not even K562. Amber “from sequence” — only the motif was computed: a place where the structure is possible, not one where it is proven. One negative result stands apart and is invisible in the table: the Zaa Z-DNA probe (ChIP-seq, HeLa) calls no site at all on CD55 — there is only a faint rise in signal exactly over the (GC)×9, which on its own proves nothing. The longest inverted repeat is 30 bp, the longest mirror repeat 56 bp; the domain around the locus is 320 kb in K562, 80 kb in GM12878, 95 kb nested in 230 kb in resting CD4 T cells, 95 kb in activated ones. Every value comes from <code>data/structure/</code> of the cd55-multiomics pipeline (<code>cd55mo structure</code>).',
     'st-exp':'experiment','st-seq':'from sequence',
     's4-m1':'G4-seq, BG4 ChIP-seq','s4-m3':'Non-B DB + own scan','s4-m6':'own scan + Non-B DB',
@@ -1376,7 +1498,7 @@ const I18N = {
     's7-callout':'<strong>Two checks before believing anything.</strong> First: these programs emit coordinates relative to the window start, not the chromosome. Add 207,318,091 (or 207,318,092, depending on whether the output is 0- or 1-based) and verify against a known point — the TSS must land on chr1:207,321,678 and the CpG #78–83 peak on chr1:207,321,736. Second: all of these predictors have high false-positive rates. A predicted G4 is not a G4. The only thing that carries weight is a prediction coinciding with an independent experimental track (G4-seq, DRIP-seq, Non-B DB) or with our own methylation signal.',
     's7-callout2':'<strong>What can be computed before any sequence at all.</strong> Three analyses on this page need neither a reference nor new experiments — only the <code>.npy</code> matrices already sitting on Skynet: ~10 bp periodicity in the HIGH−LOW delta (H4), strand asymmetry of methylation (i-motif), and per-molecule bimodality and within-element correlation (H7). That is where to start.',
 
-    's8-h2':'8. Caveats',
+    's8-h2':'9. Caveats',
     's8-l1':'A prediction and an experiment are different things, and the table in section 4 labels them differently. The amber label means a sequence motif was computed: such predictions have a high false-positive rate and on their own do not show that the structure exists in a cell.',
     's8-l2':'The experimental tracks were not measured on our cells: BG4 and G4-seq on K562 and naked DNA, the i-motif on HEK293T, the R-loops a RLBase summary over 229 samples, the Z-DNA probe on HeLa. Coordinates agreeing with our window does not mean the structure is there in the edited T cells.',
     's8-l3':'H0 has not been rejected, and testing it got harder: the ZFP site is now known (+29…+48) and overlaps the CRISPRoff protospacer by 14 of 20 bp, so the two editors land in nearly the same place and separate “effector footprint” from “property of the locus” poorly.',
@@ -1427,6 +1549,16 @@ function applyLang(lang){
   });
   document.querySelectorAll('#lang-switch button').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.lang === lang);
+  });
+  /* media whose file itself is language-specific, e.g. the narrated film */
+  document.querySelectorAll('[data-src-ru]').forEach(el => {
+    const want = el.getAttribute(lang === 'en' ? 'data-src-en' : 'data-src-ru');
+    if(want && !el.getAttribute('src').endsWith(want)){
+      const was = !el.paused;
+      el.setAttribute('src', want);
+      if(el.load) el.load();
+      if(was && el.play) el.play();
+    }
   });
   try{ localStorage.setItem('epicme_lang', lang); }catch(e){}
 }
