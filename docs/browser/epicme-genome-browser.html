@@ -550,7 +550,19 @@ const FEATURE_TRACKS = [
   { id: "cpg", name: { ru: "CpG × 137 (из последовательности)", en: "CpG × 137 (from sequence)" } },
   { id: "targets", name: { ru: "Сайты CRISPRoff / ZFPoff", en: "CRISPRoff / ZFPoff sites" } },
   { id: "footprint", name: { ru: "Оценка следа комплексов", en: "Complex footprint estimate" } },
+  { id: "nsome", name: { ru: "Нуклеосомы (MNase)", en: "Nucleosomes (MNase)" } },
 ];
+
+/* ---------- nucleosomes: ENCODE MNase over this window, binned for the page ----------
+   K562 and GM12878 are the only two MNase-seq experiments ENCODE has, and no T cell has one at
+   all.  Read by range from UCSC in hg19 and lifted here by one offset shared by all 137 CpGs. */
+const NUC = TFDATA.nucleosome && TFDATA.nucleosome.tracks ? TFDATA.nucleosome : null;
+const nucAt = (track, bp) => {
+  if (!NUC) return null;
+  const i = Math.round((bp - NUC.from) / NUC.step);
+  const a = NUC.tracks[track];
+  return a && i >= 0 && i < a.length ? a[i] : null;
+};
 
 
 
@@ -643,7 +655,7 @@ function guessStrands(name) {
 /* ---------- component ---------- */
 function CD55Browser({ lang = "ru" }) {
   const [view, setView] = useState({ lo: ROI.lo, hi: ROI.hi });
-  const [featureOn, setFeatureOn] = useState({ sig: true, tf: true, cpg: true, targets: true, footprint: true });
+  const [featureOn, setFeatureOn] = useState({ sig: true, tf: true, cpg: true, targets: true, footprint: true, nsome: true });
   const [dataOn, setDataOn] = useState({ d35_d_croff: true, d6_delta: true, k562_d_07: true });
   const [tfFilter, setTfFilter] = useState({ minSrc: 4, ubOnly: false, lambert: true, q: "" });
   const [selTf, setSelTf] = useState(null);
@@ -764,6 +776,7 @@ function CD55Browser({ lang = "ru" }) {
     if (featureOn.cpg) push("cpg", "feature", 34, "CpG × 137", t2(lang, "из последовательности", "from sequence"));
     if (featureOn.targets) push("targets", "feature", 52, t2(lang, "Сайты-мишени", "Target sites"), "CRISPRoff / ZFPoff / PAM");
     if (featureOn.footprint) push("footprint", "feature", 46, t2(lang, "След комплекса", "Complex footprint"), t2(lang, "оценка, регулируется", "estimate, adjustable"));
+    if (featureOn.nsome && NUC) push("nsome", "feature", 54, t2(lang, "Нуклеосомы", "Nucleosomes"), t2(lang, "MNase · K562 и GM12878", "MNase · K562 and GM12878"));
     DATA_TRACKS.forEach((t) => {
       if (dataOn[t.id]) push(t.id, "data", 46, trTrack(t, "l1", lang), trTrack(t, "l2", lang));
       if (molOpen[t.id] && molData[t.id]) {
@@ -1173,6 +1186,37 @@ function CD55Browser({ lang = "ru" }) {
                     {span < 700 && <text x={x(PAM.lo) + 4} y={row.y - 2} fill="#E9EEEA" fontSize="8.5" textAnchor="middle">PAM CGG</text>}
                   </g>
                 );
+
+                if (row.id === "nsome" && NUC) {
+                  const h = row.h - 12, base = row.y + row.h - 6;
+                  const top = Math.max(1, ...Object.values(NUC.tracks).map((a) => Math.max(...a)));
+                  const path = (name) => {
+                    const pts = [];
+                    for (let bp = Math.floor(view.lo); bp <= view.hi; bp += NUC.step) {
+                      const v = nucAt(name, bp);
+                      if (v !== null) pts.push(`${x(bp).toFixed(1)},${(base - (v / top) * h).toFixed(1)}`);
+                    }
+                    return pts.length ? `M${x(view.lo).toFixed(1)},${base} L` + pts.join(" L") + ` L${x(view.hi).toFixed(1)},${base} Z` : "";
+                  };
+                  return (
+                    <g key="nsome">
+                      {(NUC.depleted.K562 || []).map(([a, b], i) => (
+                        <rect key={"d" + i} x={x(a)} y={row.y} width={Math.max(x(b) - x(a), 1)} height={row.h}
+                          fill="#56B4E9" opacity="0.10" />
+                      ))}
+                      <path d={path("GM12878")} fill="#4A5A54" opacity="0.55" />
+                      <path d={path("K562")} fill="none" stroke="#56B4E9" strokeWidth="1.5" />
+                      <line x1={PAD_L} y1={base} x2={PAD_L + plotW} y2={base} stroke="#24352E" strokeWidth="1" />
+                      {span < 2600 && (NUC.peaks.K562 || []).filter((q) => q.rel >= view.lo && q.rel <= view.hi).map((q, i) => (
+                        <text key={"p" + i} x={x(q.rel)} y={row.y + 9} fill="#6E8079" fontSize="7.5" textAnchor="middle">{fmtRel(q.rel)}</text>
+                      ))}
+                      <text x={PAD_L + 4} y={row.y + 9} fill="#56B4E9" fontSize="8.5">
+                        {t2(lang, "синяя линия — K562, серая заливка — GM12878; подсветка — зона без нуклеосом",
+                                  "blue line K562, grey fill GM12878; shaded = nucleosome-depleted")}
+                      </text>
+                    </g>
+                  );
+                }
 
                 if (row.id === "footprint") {
                   const c = TARGETS[0], z = TARGETS[1];
